@@ -1,6 +1,13 @@
 # Build advisor
 
-Open **Plan a build** in local Forge. Describe an entire build, research the recovered library, then use **Develop options with AI** to ask OpenAI for source-linked directions. The level-65 Gemling/werewolf/6,000-Divine request is covered by the request and browser acceptance fixtures, including the spelling variant “Legionaire.”
+Open **Plan a build** in local Forge, or choose a starting path on Welcome:
+
+- **Improve my build:** paste a complete PoB2 export code or use the build already in Forge. Importing preserves the original and measures it automatically. Describe the upgrades you want, compare options, and try a chosen option in Workshop.
+- **Create a build:** choose a character and target level, then describe a playstyle and budget. This path keeps a separate request and sends no unrelated imported character to the planner. Complete proposals are assembled from a new PoB2 document and measured before use.
+
+Both paths lead to **Compare your options**. The step links jump between the starting point, goals and comparison. Performance cards appear before expandable source evidence; detailed prices, exports and manual candidate entry remain available below. **Develop options with AI** asks OpenAI for source-linked directions. The level-65 Gemling/werewolf/6,000-Divine request is covered by the request and browser acceptance fixtures, including the spelling variant “Legionaire.”
+
+Import accepts complete export codes. Open a shared build link in PoB2 and copy its export code. A `.build` guide can be opened through the Game Planner link, but it does not contain the complete calculation state needed to measure upgrades.
 
 ## Connect OpenAI
 
@@ -22,11 +29,17 @@ The header's **IMPORT HELPER OFFLINE** badge checks the PoB2 launch/import helpe
 
 After regenerating the ID map with `tools/build-planner-catalog.cjs`, run `node tools/build-gem-requirements.cjs <installed-PoB2-directory>` to attach the requirement snapshot. The extractor reads numeric tables without executing Lua, verifies every gem ID/name/effect mapping against the bundled catalog, records the input file and manifest hashes, and does not modify PoB2. A catalog regenerated without this snapshot fails closed on proposed gem-level checks.
 
-**Prepare complete candidate** requires complete item text, skill groups and known tree IDs, with no unresolved input gaps. It uses the unchanged source character and requested level/ascendancy, preserves inactive equipment/skill/tree sets and unknown XML sections, replaces only the active loadout, removes stale calculated statistics and sends the result to PoB2. It refuses to silently apply a partial direction or a plan based on a changed source build. An incomplete direction can still help the user build a candidate in PoB2 and bring its complete code back.
+**Prepare complete candidate** requires complete item text, skill groups and known tree IDs, with no unresolved input gaps. For imported builds it uses the unchanged source character and requested level/ascendancy, preserves inactive equipment/skill/tree sets and unknown XML sections, replaces only the active loadout, removes stale calculated statistics and sends the result to PoB2. New builds start with empty gear, skill and passive sections for the chosen class/ascendancy; preparation requires all nine main equipment slots and both flasks. Neither path silently applies a partial direction or uses a changed source build. Incomplete directions remain visible with preparation disabled until their missing inputs are resolved.
 
 ## Compare complete builds and costs
 
-Add up to eight complete PoB2 codes or add the current Forge build. Original source codes are preserved, including skills, tree, flasks, charms, jewels, inactive sets and unrecognized XML sections. Calculation uses the installed native PoB2 engine. The batch requires matching level, class, ascendancy and configuration; response hashes bind results to each exact code. A cancelled or failed batch does not attach a partial set of new results.
+Add up to eight complete PoB2 codes or add the current Forge build. Original source codes are preserved, including skills, tree, flasks, charms, jewels, inactive sets and unrecognized XML sections. Calculation uses the installed native PoB2 engine. Each candidate is measured independently; differing character, configuration, engine or selected damage skill suppress comparison deltas and cost rankings. Response hashes bind results to each exact code. A cancelled or failed batch does not attach a partial set of new results. Reloaded pages require a fresh calculation before reusing stored results.
+
+The comparison cards show selected-skill DPS, maximum physical hit, life, attack/use rate, movement, regeneration and resistances even when pricing is incomplete. **Use as reference** changes the relative comparison. Native validation issues are visible on the affected card, and invalid options cannot be opened in Workshop. Notes about changes and assumptions remain expandable.
+
+**Try changes in Workshop** opens a validated option for editing and keeps a recoverable copy of an existing Workshop comparison. **Restore previous comparison** swaps it back. **Compare with my options** sends the edited candidate back to the planning page and calculates it, without copying export codes. It preserves the original comparison candidate and adds the revision separately. The shared eight-candidate limit still applies.
+
+**Open a saved comparison** imports a `forge-comparison` version-1 JSON bundle containing one to eight named complete codes, optional notes and optional asking-price observations. Imports validate the whole bundle before adding it, reject duplicates, and discard embedded metrics and validation claims. The local calculator runs automatically. An observation identifies its league, date, `changed-items` or `full-build` scope and explicit amounts in Divine, Chaos or Exalted. Mixed currencies stay separate; changed-item costs exclude retained gear and do not imply a full-build budget remainder. Old or different-league observations are visibly flagged. Bundles are local files and are not uploaded to the AI service by opening them.
 
 Native input checks expose PoB2 warnings, unmet attributes, item/gem level requirements, unknown gems/modifiers, missing requested passive nodes and conservative point/connectivity checks. These checks do not establish actual quest/trial rewards, legal item crafting, market availability, practical sustain or full patch accuracy. Native warnings exclude a candidate from the budget ranking instead of treating it as a valid optimized result.
 
@@ -40,8 +53,8 @@ Complete PoB2 codes can be copied back without reconstructing their source. `.bu
 
 ## Validation and current limits
 
-- `node --test tests/advisor.cjs tests/knowledge.cjs`: request parsing, schema/citation validation, budget trade-offs, invalid price/calculation exclusions, local access gates and a mocked OpenAI transport.
-- `node tests/advisor-browser.cjs`: broad request research, inert source rendering, AI direction labeling, complete-code preservation, cost comparisons, cancellation, mismatched results/settings, active-section assembly and mobile layout. Uses synthetic local fixtures, with no API charges.
+- `node --test tests/advisor.cjs tests/advisor-flow.cjs tests/knowledge.cjs`: request parsing, schema/citation validation, budget trade-offs, invalid price/calculation exclusions, comparison-bundle validation, fresh-source assembly, local access gates and a mocked OpenAI transport.
+- `node tests/advisor-browser.cjs`: broad request research, inert source rendering, AI direction labeling, complete-code preservation, cost comparisons, cancellation, mismatched results/settings, active-section assembly, both starting paths, bundle import, Workshop round trips and mobile layout. Uses synthetic local fixtures, with no API charges.
 - Existing Workshop, calculation-service, export, trade and static-server regression suites remain applicable.
 - `node tests/native-jewel-audit.cjs` with `FORGE_NATIVE_POB` and `FORGE_NATIVE_PYTHON`: six installed-engine controls for no Voices, two/three sockets, rejected unique socket contents, Oracle-only prerequisites and stored inactive jewels. These use synthetic characters and do not establish a complete build's performance or value.
 - Native PoB2 0.23.1 validation was separately exercised against an existing level-89 fixture, a controlled single-skill variant and an invalid low-level variant. The original fixture triggered Intelligence and skill-group warnings; the single-skill control passed and the invalid-level control was rejected. These are validation controls, not new build recommendations.

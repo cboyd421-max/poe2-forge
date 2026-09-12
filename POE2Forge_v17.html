@@ -2652,6 +2652,14 @@ input[type=range]:disabled { opacity: 0.4; cursor: not-allowed; }
       </p>
     </div>
 
+    <div class="welcome-section advisor-entry">
+      <h2>What would you like to build?</h2>
+      <div class="advisor-paths">
+        <button onclick="ForgeAdvisor.setMode('improve');switchTab('advisor')"><strong>Improve my build</strong><span>Import your character, try upgrades and compare the impact.</span></button>
+        <button onclick="ForgeAdvisor.setMode('create');switchTab('advisor')"><strong>Create a build</strong><span>Start with an idea, a character and a budget.</span></button>
+      </div>
+    </div>
+
     <!-- SETUP CHECKLIST -->
     <div class="welcome-section">
       <div class="welcome-section-title">
@@ -2842,9 +2850,18 @@ input[type=range]:disabled { opacity: 0.4; cursor: not-allowed; }
 <!-- ═════════════════════════ THEORYCRAFT TAB ═════════════════════════ -->
 <div class="tab-content" id="tab-advisor">
   <main class="advisor">
-    <header class="advisor-head"><span class="workshop-eyebrow">Ideas → evidence → measured choices</span><h1>A build that fits you.</h1><p>Describe your character, playstyle and budget. Explore the knowledge library, develop options, then compare complete builds with PoB2.</p></header>
+    <header class="advisor-head"><span class="workshop-eyebrow">Your next build decision</span><h1>Make every upgrade count.</h1><p>Start with your character or an idea. Compare what you gain, what you give up, and what it costs.</p></header>
+    <div class="advisor-paths" role="group" aria-label="How would you like to start?">
+      <button id="advisor-mode-improve" aria-pressed="false"><span>01 · I have a build</span><strong>Improve my build</strong><small>Import your character. Keep an original and test upgrades.</small></button>
+      <button id="advisor-mode-create" aria-pressed="true"><span>02 · I have an idea</span><strong>Create a build</strong><small>Choose a playstyle, character and budget. Explore the options.</small></button>
+    </div>
+    <nav class="advisor-steps" aria-label="Build planning steps"><a href="#advisor-start">1 · Starting point</a><a href="#advisor-brief-form">2 · Your goals</a><a href="#advisor-compare-section">3 · Compare &amp; choose</a></nav>
     <div id="advisor-status" role="status" aria-live="polite"></div>
-    <section class="advisor-card">
+    <section id="advisor-start" class="advisor-card">
+      <div id="advisor-import-start" hidden><h2>Bring your build</h2><p>Your original stays in the comparison while you try alternatives.</p><label for="advisor-import-code">Complete PoB2 export code</label><textarea id="advisor-import-code" rows="3" spellcheck="false" placeholder="Paste your complete Path of Building 2 export"></textarea><div class="advisor-actions"><button id="advisor-import" class="primary">Import and measure my build</button><button id="advisor-import-current">Use build already in Forge</button></div><p id="advisor-import-summary" class="advisor-muted"></p><details><summary>I have a .build guide</summary><p>A game guide contains recommendations but lacks the complete PoB2 calculation state. Open it in Game Planner to review it, or import a complete PoB2 export here to measure changes.</p><button id="advisor-open-guide">Open Game Planner</button></details></div>
+      <div id="advisor-create-start"><h2>Start with your idea</h2><p>No character import is needed. Set a target here or describe it below.</p><div class="advisor-form"><label>Target level<input id="advisor-target-level" type="number" min="1" max="100" placeholder="For example, 65"></label><label>Character<select id="advisor-target-character"><option value="">Choose or describe below</option></select></label></div><p class="advisor-muted">Proposed builds become measurable once their equipment, skills and passive tree are complete.</p></div>
+    </section>
+    <section id="advisor-brief-form" class="advisor-card">
       <label for="advisor-request">What would you like to build?</label>
       <textarea id="advisor-request" rows="4" maxlength="6000" placeholder="I want a werewolf build for my level 65 Gemling Legionnaire. My budget is 6,000 Divines. Compare damage, speed and survival, and show where I can spend less."></textarea>
       <label>Reference build<select id="advisor-reference"><option value="">No preset baseline</option><option value="woolie-wolfman">Woolie's Wolfman · adapt skills and gear</option></select></label>
@@ -2856,21 +2873,23 @@ input[type=range]:disabled { opacity: 0.4; cursor: not-allowed; }
     </section>
     <section id="advisor-brief" class="advisor-card" hidden></section>
     <section id="advisor-plan-results" hidden></section>
-    <section id="advisor-evidence" class="advisor-card" hidden><h2>Evidence behind the options</h2><p id="advisor-coverage" class="advisor-muted"></p><div id="advisor-sources"></div></section>
-    <section class="advisor-card"><h2>Compare complete builds</h2><p>Keep every tree, skill, item, flask and charm in each PoB2 code. Calculate under matching character and configuration settings, then compare the observed gear costs.</p>
+    <section id="advisor-compare-section" class="advisor-card"><div class="advisor-section-heading"><div><span class="workshop-eyebrow">The decision</span><h2>Compare your options</h2></div><button id="advisor-calculate" class="primary">Calculate and compare</button></div><p>See damage, defences, speed and cost together. Choose a reference to see the difference each option makes.</p>
+      <div class="advisor-form"><label>Compare against<select id="advisor-baseline"><option value="">First candidate</option></select></label><label>Open a saved comparison<input id="advisor-bundle-file" type="file" accept=".json,application/json"></label></div>
+      <div id="advisor-decision"></div><div id="advisor-comparison"></div>
       <details id="advisor-add-panel"><summary>Add a candidate</summary><label>Candidate name<input id="advisor-candidate-name" maxlength="100" placeholder="Best value option"></label><label>Complete PoB2 code<textarea id="advisor-candidate-code" rows="3" spellcheck="false"></textarea></label><div class="advisor-actions"><button id="advisor-add">Add PoB2 candidate</button><button id="advisor-current">Add current Forge build</button></div></details>
-      <div class="advisor-actions"><button id="advisor-calculate" class="primary">Calculate and compare</button></div><div id="advisor-candidates"></div><div id="advisor-comparison"></div>
+      <details id="advisor-candidate-details"><summary>Candidate details, prices &amp; exports</summary><div id="advisor-candidates"></div></details>
     </section>
+    <section id="advisor-evidence" class="advisor-card" hidden><details><summary>Evidence behind the options</summary><p id="advisor-coverage" class="advisor-muted"></p><div id="advisor-sources"></div></details></section>
   </main>
 </div>
 <div class="tab-content" id="tab-workshop">
   <main class="workshop">
     <div class="workshop-head">
       <div><span class="workshop-eyebrow">Your build, considered</span><h1>Try a change. See its impact.</h1><p>Describe an equipment change. Forge calculates both versions with your local PoB2 engine and shows what changed.</p></div>
-      <div class="workshop-origin"><button id="workshop-start" class="primary">Use current build</button><p id="workshop-current"></p></div>
+      <div class="workshop-origin"><button id="workshop-start" class="primary">Use current build</button><button id="workshop-restore-previous" hidden>Resume previous comparison</button><p id="workshop-current"></p></div>
     </div>
     <div id="workshop-status" class="workshop-status" role="status" aria-live="polite"></div>
-    <section id="workshop-empty" class="workshop-empty"><span class="workshop-eyebrow">Original → candidate → comparison</span><h2 style="margin-top:16px">An original you can always return to.</h2><p>Import your character through Theorycraft → PoB2 Decoder. Then choose Use current build to save an original and begin experimenting with a separate candidate.</p><button onclick="switchTab('theorycraft');switchSubtab('pob-decoder')">Import a PoB2 build</button></section>
+    <section id="workshop-empty" class="workshop-empty"><span class="workshop-eyebrow">Original → candidate → comparison</span><h2 style="margin-top:16px">An original you can always return to.</h2><p>Start with Improve my build to import and measure your character, then try an option here. Your original remains available while you edit.</p><button onclick="ForgeAdvisor.setMode('improve');switchTab('advisor')">Import a PoB2 build</button></section>
     <div id="workshop-workspace" hidden>
       <div class="workshop-toolbar"><div><strong id="workshop-character"></strong><p><span id="workshop-count"></span></p></div><div class="workshop-actions" style="margin:0"><button id="workshop-undo" class="quiet">Undo last change</button><button id="workshop-reset" class="quiet">Restore original</button></div></div>
       <div class="workshop-grid">
@@ -2930,7 +2949,7 @@ input[type=range]:disabled { opacity: 0.4; cursor: not-allowed; }
             <p class="workshop-hint">Optional fallback: export either version and attach matching results manually. The automatic calculator handles this in local Forge.</p>
             </details>
           </section>
-          <section class="workshop-card"><h2>Take the candidate forward</h2><p>Open the candidate in the Optimizer to edit complete items, save it to your gallery, or generate its in-game guide. Return here and capture those equipment edits to compare them.</p><div class="workshop-actions"><button id="workshop-open">Open candidate in Optimizer</button><button id="workshop-capture" class="quiet">Use Optimizer edits</button></div><p class="workshop-hint">Opening the candidate replaces the Optimizer's current build. Your original stays in the Workshop; Game Planner guides are saved separately.</p></section>
+          <section class="workshop-card"><h2>Take the candidate forward</h2><p>Open the candidate in the Optimizer to edit complete items, save it to your gallery, or generate its in-game guide. Return here and capture those equipment edits to compare them.</p><div class="workshop-actions"><button id="workshop-compare-options" class="primary">Compare with my options</button><button id="workshop-open">Open candidate in Optimizer</button><button id="workshop-capture" class="quiet">Use Optimizer edits</button></div><p class="workshop-hint">Opening the candidate replaces the Optimizer's current build. Your original stays in the Workshop; Game Planner guides are saved separately.</p></section>
         </div>
       </div>
     </div>

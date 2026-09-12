@@ -227,6 +227,7 @@
   function render() {
     el('empty').hidden=!!state; el('workspace').hidden=!state;
     el('start').disabled=busy||!currentBuild?.originalPobCode;
+    el('restore-previous').hidden=!localStorage.getItem(KEY+':previous');
     el('start').textContent=state?'Start a new comparison':'Use current build';
     el('current').textContent=currentBuild?.character?`${currentBuild.character.ascendancy||currentBuild.character.class} · Level ${currentBuild.character.level}`:'Import a PoB2 build to begin';
     if(!state)return;
@@ -284,15 +285,16 @@
     }
     el('trade-status').textContent=message;
   }
-  async function start() {
+  async function start(options) {
     if(busy)return;
-    if(state&&!confirm('Start a new comparison from the current Optimizer build? This replaces the saved comparison and its undo history.'))return;
+    if(state&&!options?.preservePrevious&&!confirm('Start a new comparison from the current Optimizer build? This replaces the saved comparison and its undo history.'))return;
     const snapshot=clone(currentBuild),key=buildKey(currentBuild),token=++revision;
     busy=true;render();status('Preparing the original and candidate…');
     try {
       const source=await exported(snapshot);
       if(token!==revision||key!==buildKey(currentBuild))throw new Error('The current build changed. Start the comparison again.');
       const result=resultFrom(source.context);
+      if(state&&options?.preservePrevious)localStorage.setItem(KEY+':previous',JSON.stringify(state));
       persist({version:1,baseline:snapshot,candidate:clone(snapshot),baselineResult:result,candidateResult:clone(result),history:[]});
       status('Original saved. Describe one gear change to preview your candidate.');
       void calculateImpact();
@@ -452,6 +454,8 @@
   }
   function init() {
     el('start').onclick=start;el('preview').onclick=()=>preview();el('try').onclick=()=>preview(true);el('apply').onclick=apply;
+    el('restore-previous').onclick=()=>{if(busy)return;try{const previous=JSON.parse(localStorage.getItem(KEY+':previous')||'null');if(!previous?.baseline||!previous?.candidate||!Array.isArray(previous.history))throw new Error('The previous comparison is unavailable.');const current=state;persist(previous);if(current)localStorage.setItem(KEY+':previous',JSON.stringify(current));render();status('Previous comparison restored.');}catch(error){status(error.message,true);}};
+    el('compare-options').onclick=async()=>{if(busy||!state)return;busy=true;render();try{const source=await exported(clone(state.candidate));await ForgeAdvisor.receiveWorkshop(source.code);}catch(error){status(error.message,true);}finally{busy=false;render();}};
     el('calculate').onclick=async()=>{await refreshCalculator();if(!calculatorInfo?.available)status(calculatorInfo?.reason||'Use the manual PoB2 tools.',true);else void calculateImpact();};
     el('skill').onchange=()=>{if(!state)return;const next=clone(state);next.calculationSkill=Number(el('skill').value);next.baselineResult=null;next.candidateResult=null;try{persist(next);void calculateImpact();}catch(error){status(error.message,true);}};
     el('undo').onclick=()=>undo();el('reset').onclick=()=>undo(true);el('slot').onchange=renderGear;
@@ -483,6 +487,6 @@
     void refreshCalculator().then(()=>calculateImpact());
   }
   // Expose only page integration hooks; the candidate stays private to this workspace.
-  window.ForgeWorkshop={refresh};
+  window.ForgeWorkshop={refresh,startFromAdvisor:()=>start({preservePrevious:true})};
   init();
 })();

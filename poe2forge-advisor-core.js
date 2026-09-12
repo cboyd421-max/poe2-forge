@@ -79,7 +79,7 @@
     if(!Array.isArray(candidates)||candidates.length>12||new Set(candidates.map(c=>c.id)).size!==candidates.length)throw new Error('Use up to 12 distinct candidates.');
     if(!Number.isFinite(tolerance)||tolerance<0||tolerance>0.25)throw new Error('Choose a similarity tolerance from 0 to 25%.');
     const accepted=[],excluded=[];
-    for(const c of candidates){const reasons=[];
+    for(const c of candidates){const reasons=[...(c.comparisonIssues||[])];
       if(c.contextHash!==contextHash||c.engineIdentity!==engineIdentity)reasons.push('Calculation conditions or engine differ.');
       if(!c.calculated||c.validation?.valid!==true)reasons.push('Needs a calculated, validated build.');
       if(!Number.isFinite(c.stats?.CombinedDPS)||c.stats.CombinedDPS<=0||!Number.isFinite(c.stats?.TotalEHP)||c.stats.TotalEHP<=0)reasons.push('Comparable damage or effective hit pool is missing.');
@@ -95,5 +95,28 @@
     const upgrades=[];for(let i=1;i<frontier.length;i++){const a=frontier[i-1],b=frontier[i];upgrades.push({from:a.id,to:b.id,extraCost:b.cost-a.cost,dpsChange:b.stats.CombinedDPS/a.stats.CombinedDPS-1,ehpChange:b.stats.TotalEHP/a.stats.TotalEHP-1});}
     return {accepted,excluded,frontier:frontier.map(c=>c.id),near,upgrades,scope:'Compared candidates only. DPS and effective hit pool do not measure every defence, sustain property or practical clear speed.'};
   }
-  return {planSchema,validatePlan,validateSchema,checkSkills,planningConstraints,parseBrief,compareCandidates,slots};
+  function starterXml(brief,catalog){
+    const classId=catalog.classes.findIndex(c=>c.name===brief.className),klass=catalog.classes[classId],asc=klass?.ascendancies.find(a=>a.name===brief.ascendancy);
+    if(classId<0||!asc||!Number.isInteger(brief.level)||brief.level<1||brief.level>100)throw new Error('Choose a supported character and target level before preparing a new build.');
+    const version=catalog.pobTreeVersions?.[0];if(!version)throw new Error('The passive-tree version is missing.');
+    const x=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    return `<PathOfBuilding2><Build targetVersion="0_1" characterLevelAutoMode="false" level="${brief.level}" className="${x(klass.name)}" ascendClassName="${x(asc.name)}" mainSocketGroup="1"/><Tree activeSpec="1"><Spec title="New build" treeVersion="${x(version)}" classId="${classId}" classInternalId="${classId}" ascendancyInternalId="${x(asc.id)}" nodes=""><Sockets/></Spec></Tree><Items activeItemSet="1"><ItemSet id="1" useSecondWeaponSet="false"/></Items><Skills activeSkillSet="1"><SkillSet id="1"/></Skills><Config activeConfigSet="1"><ConfigSet id="1"><Input name="enemyIsBoss" string="Boss"/><Input name="enemyLevel" number="${brief.level}"/></ConfigSet></Config><Notes>Created from an idea in Forge. Gear, passives and skills require complete inputs and native validation. No imported character was used.</Notes></PathOfBuilding2>`;
+  }
+  function readComparisonBundle(raw){
+    if(typeof raw!=='string'||raw.length>6000000)throw new Error('Choose a comparison file smaller than 6 MB.');
+    const b=JSON.parse(raw);if(b.format!=='forge-comparison'||b.version!==1||!Array.isArray(b.candidates)||!b.candidates.length||b.candidates.length>8)throw new Error('Use a Forge comparison file with one to eight candidates.');
+    return {title:typeof b.title==='string'?b.title.slice(0,160):'Saved comparison',candidates:b.candidates.map(c=>{
+      if(typeof c.name!=='string'||!c.name.trim()||typeof c.code!=='string'||c.code.length>1500000||!/^[-_a-zA-Z0-9=\s]+$/.test(c.code))throw new Error('Each candidate needs a name and complete PoB2 code.');
+      let costObservation=null;const p=c.costObservation;
+      if(p){if(!['changed-items','full-build'].includes(p.scope)||typeof p.league!=='string'||!p.league||!Number.isFinite(Date.parse(p.observedAt))||Date.parse(p.observedAt)>Date.now()+300000||!Array.isArray(p.amounts)||!p.amounts.length||p.amounts.length>3||new Set(p.amounts.map(a=>a.currency)).size!==p.amounts.length||p.amounts.some(a=>!['divine','chaos','exalted'].includes(a.currency)||!Number.isFinite(a.amount)||a.amount<0))throw new Error('The cost observation needs a scope, league, date and explicit currency amounts.');costObservation={scope:p.scope,league:p.league.slice(0,100),observedAt:p.observedAt,amounts:p.amounts.map(a=>({amount:a.amount,currency:a.currency}))};}
+      return {name:c.name.slice(0,100),code:c.code.replace(/\s/g,''),costObservation,note:typeof c.note==='string'?c.note.slice(0,1500):''};
+    })}; // Imported metrics and validation claims are deliberately discarded.
+  }
+  function decisionComparison(candidate,baseline){
+    const reasons=[];if(!candidate.result||candidate.validation?.valid!==true)reasons.push('Needs a fresh validated calculation.');
+    if(baseline&&candidate.id!==baseline.id){if(!baseline.result||baseline.validation?.valid!==true)reasons.push('Calculate the reference first.');if(candidate.configHash!==baseline.configHash||candidate.engineIdentity!==baseline.engineIdentity)reasons.push('Character or calculation settings differ from the reference.');if(candidate.result?.skill!==baseline.result?.skill)reasons.push('Selected damage skills differ; DPS changes are not comparable.');}
+    const deltas={};if(!reasons.length&&baseline)for(const metric of ['CombinedDPS','Life','EnergyShield','PhysicalMaximumHitTaken','Speed','MovementSpeedMod']){const a=candidate.result.stats[metric],b=baseline.result.stats[metric];if(Number.isFinite(a)&&Number.isFinite(b)&&b>0)deltas[metric]=a/b-1;}
+    return {reasons,deltas};
+  }
+  return {planSchema,validatePlan,validateSchema,checkSkills,planningConstraints,parseBrief,compareCandidates,slots,starterXml,readComparisonBundle,decisionComparison};
 });
