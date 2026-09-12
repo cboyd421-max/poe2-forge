@@ -2,3 +2,5 @@
 node_modules/
 *.log
 trade_log.sqlite
+.forge-knowledge/
+.forge-advisor/

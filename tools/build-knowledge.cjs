@@ -1,0 +1,40 @@
+/* Explicit, read-only source import. Private documents stay in a gitignored local index. */
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const {digest,chunks,cleanText,validateIndex}=require('../poe2forge-knowledge');
+function strings(value){if(typeof value==='string')return [value];if(Array.isArray(value))return value.flatMap(strings);if(value&&typeof value==='object')return Object.entries(value).flatMap(([k,v])=>/^(?:id|code|pobcode|encoded|icon|image|nodes|hash)$/i.test(k)?[]:strings(v));return [];}
+function htmlText(text){return cleanText(text.replace(/<(script|style|svg|nav|footer)\b[^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g,m=>({'&nbsp;':' ','&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'"}[m])));}
+function buildIndex(config){
+  if(!config.engine||!path.isAbsolute(config.engine))throw new Error('Set an absolute engine source directory.');
+  const engine=config.engine,sources=[],passages=[],issues=[];
+  const dataVersion=fs.readFileSync(path.join(engine,'src/data/game-version.js'),'utf8').match(/GAME_DATA_VERSION\s*=\s*'([^']+)'/)?.[1]||'unknown';
+  function add(file,title,kind,text,extra={}){
+    const raw=fs.readFileSync(file),id=digest(path.relative(engine,file).replace(/\\/g,'/')+'\n'+title).slice(0,20),parts=chunks(text);
+    if(!parts.length)return;
+    const source={id,title,kind,file,sha256:digest(raw),patch:extra.patch||null,freshness:extra.freshness||'historical',numericAuthority:kind==='mechanics'?'requires-validation':'none',...extra};
+    sources.push(source);parts.forEach((text,i)=>passages.push({id:id+':'+i,sourceId:id,text}));
+  }
+  const readJson=file=>JSON.parse(fs.readFileSync(file,'utf8'));
+  for(const name of ['skill-records.json','jewel-records.json','gem-supplement.json','unique-supplement.json','runes.json','item-level-requirements.json','skill-quest-acquisition.json','unique-acquisition.json','ascendancy-trials.json']){
+    const file=path.join(engine,'data',name);if(!fs.existsSync(file)){issues.push('Missing optional dataset: '+name);continue;}const data=readJson(file),records=data.records||data.items||data.skills||data.runes||data.entries;
+    if(records&&typeof records==='object')for(const [key,record] of Object.entries(records)){const r=record?.record||record;const title=r?.name||record?.name||key;add(file,title,'mechanics',title+'\n'+JSON.stringify(r,null,2),{patch:record?.game_version||data.game_version||dataVersion,url:record?.url||null,freshness:'needs-reconciliation'});}
+    else add(file,name,'mechanics',JSON.stringify(data,null,2),{patch:data.game_version||dataVersion,freshness:'needs-reconciliation'});
+  }
+  const gemling=path.join(engine,'data/poe2db-gemling.json');if(fs.existsSync(gemling)){const data=readJson(gemling);for(const [name,effects]of Object.entries(data.gems||{}))add(gemling,'Advanced Thaumaturgy — '+name,'mechanics',name+'\n'+strings(effects).join('\n'),{patch:data._meta?.patch_version||dataVersion,url:'https://poe2db.tw/us/Advanced_Thaumaturgy',freshness:'needs-reconciliation'});}
+  const cache=path.join(engine,'data/poe2db_cache');if(fs.existsSync(cache))for(const name of fs.readdirSync(cache).filter(n=>/^[\w'-]+\.html$/.test(n)).sort()){
+    const file=path.join(cache,name);if(fs.statSync(file).size>5000000){issues.push('Oversize cached page skipped: '+name);continue;}
+    const html=fs.readFileSync(file,'utf8'),title=name.slice(0,-5).replace(/_/g,' ');
+    // Prefer the detail panel to global navigation and unrelated page tables.
+    const start=html.search(/class=["'][^"']*newItemPopup/);const content=start>=0?html.slice(Math.max(0,html.lastIndexOf('<',start)),start+24000):html;
+    add(file,title+' (cached page)','mechanics',title+'\n'+htmlText(content).slice(0,14000),{url:'https://poe2db.tw/us/'+encodeURIComponent(name.slice(0,-5)),freshness:'unverified-cache',patch:null});
+  }
+  for(const dirName of ['corpus','shakedown']){const dir=path.join(engine,'tests/fixtures',dirName);if(!fs.existsSync(dir))continue;for(const name of fs.readdirSync(dir).filter(n=>n.endsWith('.build')).sort()){
+    const file=path.join(dir,name),data=readJson(file),text=strings(data).join('\n');add(file,name.slice(0,-6).replace(/-/g,' '),'build',text,{format:'.build',freshness:'historical',patch:data.game_version||null});}}
+  if(config.memories&&fs.existsSync(config.memories))for(const name of fs.readdirSync(config.memories).filter(n=>n.endsWith('.md')).sort()){const file=path.join(config.memories,name);add(file,'Project memory — '+name,'project',fs.readFileSync(file,'utf8'));}
+  for(const entry of config.documents||[]){if(!['patch','guide','project'].includes(entry.kind)||!path.isAbsolute(entry.path))throw new Error('Invalid explicit document source.');if(!fs.existsSync(entry.path)){issues.push('Missing document: '+entry.title);continue;}add(entry.path,entry.title,entry.kind,fs.readFileSync(entry.path,'utf8'),{patch:entry.patch||null,url:entry.url||null,freshness:entry.kind==='patch'?'pending-reconciliation':'historical'});}
+  for(const entry of config.liveSources||[]){const file=entry.path;add(file,entry.title,entry.kind||'mechanics',htmlText(fs.readFileSync(file,'utf8')).slice(0,50000),{url:entry.url,patch:entry.patch||null,freshness:'observed-live',observedAt:entry.observedAt,numericAuthority:'requires-validation'});}
+  const index={version:1,builtAt:new Date().toISOString(),coverage:{engineDataVersion:dataVersion,targetPatch:config.targetPatch||null,reconciled:false,message:'Historical datasets are indexed, not silently upgraded. Live observations do not establish full patch or calculation coverage.'},sources,passages,issues};
+  index.digest=digest(JSON.stringify({sources,passages,coverage:index.coverage}));validateIndex(index);return index;
+}
+if(require.main===module){try{const configPath=process.argv[2],output=process.argv[3]||path.resolve(__dirname,'../.forge-knowledge/index.json');if(!configPath)throw new Error('Usage: node tools/build-knowledge.cjs <local-source-config.json> [output]');const index=buildIndex(JSON.parse(fs.readFileSync(configPath,'utf8')));fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(index));console.log(JSON.stringify({sources:index.sources.length,passages:index.passages.length,coverage:index.coverage,issues:index.issues,digest:index.digest},null,2));}catch(error){console.error(error.message);process.exitCode=1;}}
+module.exports={buildIndex,htmlText};

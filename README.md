@@ -39,6 +39,8 @@ OAuth registration status unverified; direct character import unavailable. Use t
 
 ## What's coming
 
+**Local knowledge recovery:** the [knowledge library](docs/knowledge-library.md) indexes the separate optimizer project, selected memories, patch notes and guides for source-linked research. Original files stay in place; the local index is gitignored. Source freshness is explicit. This is the retrieval foundation for whole-build planning, not yet an AI-generated or budget-validated build.
+
 - **Broader build-aware planning** — extend the first same-base crossbow search to other equipment, compare user-supplied candidates, support explicit budget and sustain constraints when evidence is available, and broaden natural-language intent handling. Recommendations must remain grounded in the imported build and measured PoB2 results, with reviewable item changes and undo.
 - **Calculation coverage** — automatic equipment comparisons now run locally on Windows using the installed PoB2 engine. Broader skill/tree/jewel editing, integration of these results into other Forge panels, and portable calculator packaging remain future work.
 - **Phase 10** — price-context panel fed by public third-party economy APIs (poe2scout, poe.ninja's poe2 endpoints). No GGG endpoints, no data warehousing.

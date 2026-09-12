@@ -379,7 +379,7 @@ function serveStatic(reqPath, res) {
 }
 
 // ── MAIN SERVER ───────────────────────────────────────────────────────────────
-let localCalculator;
+let localCalculator, localKnowledge;
 function handleRequest(req, res) {
   if (!gateRequest(req, res)) return;
 
@@ -387,6 +387,12 @@ function handleRequest(req, res) {
 
   const url = new URL(req.url, `http://localhost:${PORT}`);
   const reqPath = url.pathname;
+
+  if (reqPath === '/knowledge-status' || reqPath === '/knowledge-search') {
+    localKnowledge ||= require('./poe2forge-knowledge').createKnowledgeService({port:PORT});
+    localKnowledge.handle(req,res,reqPath);
+    return;
+  }
 
   if (reqPath === '/pob2-calculator' || reqPath === '/pob2-calculate' || reqPath === '/pob2-optimize') {
     localCalculator ||= require('./poe2forge-calc').createCalculator({port:PORT});
