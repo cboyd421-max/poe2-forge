@@ -37,3 +37,11 @@ Structured observations are kept together in larger excerpts. Known historical t
 The first focused werewolf pass found that Pounce matched the previously captured fields; Shred, Cross Slash, Lunar Assault, Lunar Blessing and Arctic Howl were absent from the old structured skill dataset. Those five now have separate live observations. Pounce's historical user-reported wolf-count correction remains flagged for current-patch confirmation. None of this establishes complete patch reconciliation, current item prices or an optimized legal build.
 
 Run `node --test tests/knowledge.cjs tests/knowledge-reconciliation.cjs tests/advisor.cjs` to verify record comparisons, immutable source handling, correction propagation, extracted atoms and evidence passed to the API adapter.
+
+## Official patch observations
+
+Captured official forum pages are indexed from their first GGG post only. The importer checks the page title, staff identification and forum structure, handles the normal post and news-post layouts, keeps appended official updates, decodes HTML entities and excludes replies, signatures and scripts. A mismatch fails the build instead of silently admitting community text as a patch note. This parser uses the existing optimizer checkout's `node-html-parser` dependency; it does not execute fetched content.
+
+The September 11 recovery includes the official 0.5.5 announcement, its ten hotfix posts and 0.5.5b. The resulting local index contains 1,798 source records and 4,103 passages. These are document observations; applying every relevant change to historical datasets remains outstanding. The extracted first-post identity and publication text are retained separately from the capture time.
+
+`tests/forum-patch.cjs` tests both layouts and source-identity failures with synthetic HTML. Make `node-html-parser` available on `NODE_PATH` from the selected optimizer's `node_modules` before running it.
