@@ -2633,7 +2633,7 @@ input[type=range]:disabled { opacity: 0.4; cursor: not-allowed; }
 
   <div class="header-right">
     <div class="dot dot-wait" id="proxy-dot" title="Proxy status"></div>
-    <span class="pill pill-muted" id="league-badge">PROXY OFFLINE</span>
+    <span class="pill pill-muted" id="league-badge" title="Connection to the PoB2 launch/import helper. AI planning has its own connection status under Plan a build.">IMPORT HELPER OFFLINE</span>
     <span class="pill pill-blue" id="build-badge">NO BUILD LOADED</span>
   </div>
 </header>
@@ -2777,8 +2777,8 @@ input[type=range]:disabled { opacity: 0.4; cursor: not-allowed; }
           <strong>Server offline:</strong> Check the terminal where you ran <code>node poe2forge-proxy.js</code>
           for errors. Most common: Node version too old (need 18+), or port 3001 already in use.
           <br><br>
-          <strong>League badge shows "SERVER OFFLINE":</strong> The local server isn't reachable. Make sure
-          it's running and that nothing else is using port 3001.
+          <strong>League badge shows "IMPORT HELPER OFFLINE":</strong> The PoB2 launch/import helper isn't reachable.
+          Check that it's running on port 3001. This badge does not check the AI connection; see Plan a build for that status.
           <br><br>
           <strong>Nothing happens when I click a paperdoll slot:</strong> You need an imported build first.
           Use Welcome → Connect via PoB2, or Theorycraft → PoB2 Decoder.
@@ -3655,7 +3655,7 @@ async function runSetupCheck() {
     items[1].state = 'wait';
     items[1].detail = 'Cannot check — server offline.';
     document.getElementById('proxy-dot').className = 'dot dot-off';
-    document.getElementById('league-badge').textContent = 'SERVER OFFLINE';
+    document.getElementById('league-badge').textContent = 'IMPORT HELPER OFFLINE';
     document.getElementById('league-badge').className = 'pill pill-red';
   }
 
@@ -5567,7 +5567,7 @@ async function refreshPob2Status() {
   } catch (e) {
     pob2Status.checked = false;
     pill.className = 'pob2-status-pill err';
-    pill.textContent = 'PROXY OFFLINE';
+    pill.textContent = 'IMPORT HELPER OFFLINE';
   }
 }
 

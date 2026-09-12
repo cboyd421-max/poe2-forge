@@ -45,6 +45,16 @@
     }
     return {valid:issues.length===0,issues,scope:'Gem identity and base level requirements only. Native PoB2 must still check attributes, support compatibility and the complete build.'};
   }
+  function planningConstraints(catalog,characterLevel){
+    const grouped=new Map();for(const gem of Object.values(catalog?.gems||{})){if(!grouped.has(gem.name))grouped.set(gem.name,[]);grouped.get(gem.name).push(gem);}
+    const rows=[];
+    if(Number.isInteger(characterLevel)&&characterLevel>=1&&characterLevel<=100)for(const [name,matches] of grouped){
+      if(new Set(matches.map(g=>g.skillId)).size!==1)continue;
+      const levels=Object.keys(matches[0].levelRequirements||{}).map(Number).filter(level=>matches.every(g=>Number.isInteger(g.naturalMaxLevel)&&level>=1&&level<=g.naturalMaxLevel&&Number.isInteger(g.levelRequirements?.[level])&&g.levelRequirements[level]>=0&&g.levelRequirements[level]<=characterLevel));
+      if(levels.length)rows.push([name,levels.sort((a,b)=>a-b)]);
+    }
+    return {intendedCharacterLevel:characterLevel??null,gemLevels:Object.fromEntries(rows),scope:'Reference constraints, not an imported character or a complete build. The listed numbers are normal BASE gem levels allowed by the captured PoB2 character-level requirement tables. Equipment bonuses to effective gem levels are separate. Excluded gems or levels are not established for this request. Attributes, support compatibility, acquisition, corruption and complete-build legality remain unverified.',evidenceRule:'Every alternative, equipment target and skill group must have at least one relevant source ID from the supplied sources. Omit an unsupported entry and explain the missing evidence in unknowns instead of supplying an empty sources array. Do not treat these level constraints as evidence for damage, interactions, prices or availability.'};
+  }
   function parseBrief(request,context={}){
     if(typeof request!=='string'||request.trim().length<5||request.length>6000)throw new Error('Describe your build in 5–6,000 characters.');
     const levelMatches=[...request.matchAll(/\b(?:level|lvl|lv)\s*[-:]?\s*(\d{1,3})\b/gi)].map(m=>Number(m[1]));
@@ -85,5 +95,5 @@
     const upgrades=[];for(let i=1;i<frontier.length;i++){const a=frontier[i-1],b=frontier[i];upgrades.push({from:a.id,to:b.id,extraCost:b.cost-a.cost,dpsChange:b.stats.CombinedDPS/a.stats.CombinedDPS-1,ehpChange:b.stats.TotalEHP/a.stats.TotalEHP-1});}
     return {accepted,excluded,frontier:frontier.map(c=>c.id),near,upgrades,scope:'Compared candidates only. DPS and effective hit pool do not measure every defence, sustain property or practical clear speed.'};
   }
-  return {planSchema,validatePlan,validateSchema,checkSkills,parseBrief,compareCandidates,slots};
+  return {planSchema,validatePlan,validateSchema,checkSkills,planningConstraints,parseBrief,compareCandidates,slots};
 });

@@ -21,6 +21,12 @@ test('Gem checks enforce level boundaries without silently changing the proposal
   assert.equal(core.checkSkills(skillOption('Cooldown Recovery I',1),catalog,65).valid,true);
   assert.equal(core.checkSkills(skillOption('Cooldown Recovery I',20),catalog,65).valid,false);
 });
+test('Planning references supply only known normal base levels for the intended character',()=>{
+  const reference=core.planningConstraints(catalog,65);assert.equal(reference.intendedCharacterLevel,65);assert.equal(Math.max(...reference.gemLevels.Pounce),15);assert.ok(!reference.gemLevels.Pounce.includes(20));assert.deepEqual(reference.gemLevels['Cooldown Recovery I'],[1]);assert.equal(reference.gemLevels['Persistence Ground I'],undefined);
+  assert.match(reference.evidenceRule,/at least one relevant source ID/);assert.match(reference.scope,/not an imported character/);assert.ok(JSON.stringify(reference).length<40000);
+  assert.deepEqual(core.planningConstraints(catalog,null).gemLevels,{});assert.equal(Math.max(...core.planningConstraints(catalog,66).gemLevels.Pounce),16);
+  for(const [name,levels] of Object.entries(reference.gemLevels))for(const level of levels)assert.equal(core.checkSkills(skillOption(name,level),catalog,65).valid,true,name+' '+level);
+});
 test('Unknown requirements, ambiguous names and missing character level fail closed',()=>{
   const option=skillOption('Pounce',1),missing={gems:{a:{name:'Pounce',skillId:'a'}}};
   assert.match(core.checkSkills(option,missing,65).issues.join(' '),/not established/);
