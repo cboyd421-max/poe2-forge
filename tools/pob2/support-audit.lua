@@ -15,7 +15,9 @@ return function(build)
                 -- weapon-set limitation. Do not silently substitute a new formula.
                 local counted = group.enabled == true and effect ~= nil
                 if counted and colour then counts[colour] = counts[colour] + 1 end
-                local display = gem.displayEffect or effect
+                -- A support that grants another skill can display that skill's
+                -- effect instead. Applicability belongs to the support itself.
+                local display = effect
                 local status = 'not evaluated'
                 if not group.enabled or gem.enabled == false then status = 'disabled'
                 elseif group.slotEnabled == false then status = 'inactive weapon set'

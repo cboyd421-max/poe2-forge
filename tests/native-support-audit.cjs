@@ -15,7 +15,9 @@ for(const [name,xml] of [
   ['disabled-utility-does-not-count',build(main+utility(false))],
   ['incompatible-warcry-support',build(group('Shred',gem('Shred')+gem('Enraged Warcry I')))],
   ['gem-studded-tie',build(main+utility(true),'55536,3084,30996')],
-  ['pounce-mark-active-gem',build(group('Pounce with mark',gem('Pounce')+gem('Freezing Mark')+gem('Charged Mark')))]
+  ['pounce-mark-active-gem',build(group('Pounce with mark',gem('Pounce')+gem('Freezing Mark')+gem('Charged Mark')))],
+  ['herald-granted-skill-support',build(group('Herald of Ice',gem('Herald of Ice')+gem('Frozen Spite')))],
+  ['charged-mark-without-mark',build(group('Shred with Charged Mark',gem('Shred')+gem('Charged Mark')))]
 ]){
  const run=spawnSync(python,['-I',path.join(root,'tools/pob2/worker.py'),pob],{input:JSON.stringify({xml}),encoding:'utf8',windowsHide:true,timeout:30000,maxBuffer:2e6});
  if(run.error||run.status!==0)throw Error(name+': '+(run.error?.message||run.stderr||run.stdout));
@@ -33,5 +35,10 @@ assert.equal(results[3].audit.nativeMostNumerous.length,1);
 assert.ok(results[3].audit.issues.some(v=>/tied support colours/.test(v)));
 assert.equal(results[4].audit.groups[0].supports.length,1,'Freezing Mark is an active gem, not a support');
 assert.equal(results[4].audit.counts.Green,1);
+assert.equal(results[4].audit.groups[0].supports[0].status,'applies','Check Charged Mark support, not its granted skill display');
+assert.equal(results[4].audit.issues.length,0);
+assert.equal(results[5].audit.groups[0].supports[0].status,'applies','Check Frozen Spite support, not its Ice Fragments display');
+assert.equal(results[5].audit.issues.length,0);
+assert.ok(results[6].audit.issues.some(v=>/Charged Mark.*not applied by PoB2/.test(v)),'A granted skill must not hide an incompatible support');
 if(process.env.FORGE_NATIVE_RECEIPT)fs.writeFileSync(process.env.FORGE_NATIVE_RECEIPT,JSON.stringify({at:new Date().toISOString(),status:'PASS',controls:results.length,results},null,2));
 console.log('PASS: '+results.length+' native support controls');

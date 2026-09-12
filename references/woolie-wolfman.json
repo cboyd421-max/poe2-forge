@@ -46,7 +46,16 @@
     "linkedPobUrl":"https://pobb.in/Y-HFCQ7bf6FN",
     "linkedPobObservedTitle":"Level 96 Hybrid Crit Shred Oracle",
     "linkedPobPatchLabel":"0.4",
-    "conflicts":["The linked PoB is older than the page's 0.5.5 label.","Early variant notes still mention Bhatair's Vengeance, while the overview and displayed skill row use Ice Bite II after the stated patch change."]
+    "conflicts":["The linked PoB is older than the page's 0.5.5 label.","Early variant notes still mention Bhatair's Vengeance, while the overview and displayed skill row use Ice Bite II after the stated patch change."],
+    "nativeSkillAudit": {
+      "observedAt":"2026-09-12T03:47:31Z",
+      "engine":"Installed PoB2 v0.23.1",
+      "fixture":"All nine reference groups enabled at character level 65; ordinary active gems use base level 15, supports level 1, quality 0. No equipment or full tree; no performance inference. Savage Fury's weapon-set reservation workaround was not simulated.",
+      "socketedSupportColours":{"Red":11,"Green":6,"Blue":10},
+      "correction":"Charged Mark applies to Freezing Mark within Pounce. Frozen Spite applies to Herald of Ice. Earlier Forge warnings for these links inspected their granted skill display instead of the support effect and were false negatives; corrected and covered by native controls.",
+      "unresolved":"Prolonged Duration II is not applied to Savage Fury by this installed engine. This remains an engine/interaction discrepancy requiring verification, not evidence that the source's live-game link is invalid.",
+      "limits":"Applicability is not proof that every triggered effect, duration, sustain or damage contribution is fully calculated. Attribute and Spirit requirements still need the complete loadout. Do not design filler colours from these counts before establishing active weapon sets and final links."
+    }
   },
   "limits":[
     "Observed names and groupings, not a fully extracted or validated build. Item rolls, gem levels, quality, complete tree, flask/charm loadout and current prices are not established here.",
