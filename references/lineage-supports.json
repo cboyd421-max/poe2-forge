@@ -25,7 +25,17 @@
       "postedAt": "2026-06-25",
       "summary": "GGG reduced the resistances of several pinnacle bosses and the cold resistances of Uhtred and Vorana. Inference: lower positive resistance reduces the value of resistance inversion. This note does not describe a direct Rakiata gem change."
     },
-    "selectionRule": "Compare ordinary and compatible Lineage supports in complete builds. Include displaced supports, actual socket limits, utility links, Gemling colours and defence changes, conditional effects, matched enemies, verified asking prices and missing availability. Support colour balancing alone is not optimization."
+    "selectionRule": "Compare ordinary supports, individual Lineage changes and compatible multi-Lineage packages across the complete skill rotation. Include displaced supports, actual socket limits, utility links, Gemling colours and defence changes, conditional effects and matched enemies. A Shred-only screen cannot establish the value of Lunar Assault or Herald clear packages. Support colour balancing alone is not optimization.",
+    "acquisitionWorkflow": "Use the in-game currency exchange for Lineage support pricing when that is the user's chosen acquisition route. Record the league, observation time, quantities and quote direction. A trade-site seller being offline or a search being empty does not establish currency-exchange availability. Missing exchange quotes remain unknown, never zero or a reason to reject a mechanically promising package.",
+    "WoolieHyperExample": {
+      "url": "https://mobalytics.gg/poe-2/builds/woolie-wolfman",
+      "variant": "HYPER Endgame, 0.5.5 FR, observed 2026-09-12",
+      "lineages": {"Shred": "Garukhan's Resolve", "Lunar Assault": "Rakiata's Flow", "Herald of Ice": "Uruk's Smelting"},
+      "constraints": "This is an Oracle progression example. The Herald package also uses Armour Break III and Armour Explosion; the guide ties it to Dangerous Blossom, Deadly Thorns and sufficient physical damage. Check those prerequisites in the adapted character. Keep the level-65 Shred limit of four supports; the displayed fifth support is a later-level option."
+    },
+    "UruksSmelting": {
+      "nativeLimit": "The installed support definition records stronger armour break and a stacking physical-damage-taken effect. No mapping for the stacking effect was found in the inspected native calculations. Input validation alone does not prove this interaction is numerically simulated. Never rank an unsupported effect as zero value."
+    }
   },
   "comparison": {
     "nativeEngine": "Installed PoB2 v0.23.1, Data/Skills/sup_str.lua and sup_dex.lua; Modules/CalcOffence.lua and ConfigOptions.lua",
