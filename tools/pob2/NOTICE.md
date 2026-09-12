@@ -10,6 +10,8 @@ The bootstrap follows that revision's official `HeadlessWrapper.lua`. Forge supp
 
 `poe2forge-trade.js` contains a small mapping of 17 crossbow modifier labels and official trade stat identifiers, checked against the installed PoB2 0.23.1 `Data/TradeSiteStats.lua`. This trade stat data is copyright Grinding Gear Games. Forge's matching/query code is original; it opens the official trade interface and makes no direct requests to trade data, search or fetch endpoints. The complete PoB2 trade catalog is not redistributed.
 
+The `levelRequirements` and `naturalMaxLevel` fields in `poe2forge-planner-data.json` are a numeric subset extracted from the installed PoB2 `Data/Gems.lua` and `Data/Skills/*.lua` files. Skill data is copyright Grinding Gear Games. Input hashes and the installed manifest identity are recorded in `sources.gemRequirements`; this snapshot is not a claim of current in-game availability or full patch reconciliation. `tools/build-gem-requirements.cjs` is Forge's extractor and executes no upstream Lua.
+
 Copyright (c) 2016 David Gowor
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:

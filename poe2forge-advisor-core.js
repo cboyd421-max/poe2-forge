@@ -23,6 +23,28 @@
     if(kind==='object'){for(const key of schema.required)if(!Object.hasOwn(value,key))throw new Error(where+': missing '+key+'.');for(const key of Object.keys(value)){if(!Object.hasOwn(schema.properties,key))throw new Error(where+': unexpected '+key+'.');validateSchema(value[key],schema.properties[key],where+'.'+key);}}
   }
   function validatePlan(plan,sourceIds){validateSchema(plan,planSchema);const allowed=new Set(sourceIds);function walk(value){if(!value||typeof value!=='object')return;if(value.sources){if(value.sources.some(id=>!allowed.has(id)))throw new Error('The AI cited an unknown source. Research again.');}Object.values(value).forEach(v=>Array.isArray(v)?v.forEach(walk):walk(v));}walk(plan);if(plan.alternatives.length&&!plan.sources.length)throw new Error('The AI proposed builds without citing evidence.');for(const a of plan.alternatives){if(!a.sources.length||[...a.gear,...a.skills].some(v=>!v.sources.length))throw new Error('The AI omitted evidence for a proposed build, item or skill group.');if(new Set(a.gear.map(g=>g.slot)).size!==a.gear.length)throw new Error('The AI supplied duplicate equipment slots.');if(a.treeNodeIds&&new Set(a.treeNodeIds).size!==a.treeNodeIds.length)throw new Error('The AI supplied duplicate tree nodes.');}return plan;}
+  function checkSkills(option,catalog,characterLevel){
+    const issues=[],known=Object.values(catalog?.gems||{}),add=text=>{if(!issues.includes(text))issues.push(text);};
+    if(!Number.isInteger(characterLevel)||characterLevel<1||characterLevel>100)add('Set the intended character level before checking gems.');
+    for(const group of option.skills||[]){
+      if(!group.gems?.length)add(group.name+': no gems were supplied.');
+      for(const gem of group.gems||[]){
+        const matches=known.filter(g=>g.name===gem.name);
+        if(!matches.length){add(gem.name+' is not in the captured PoB2 gem catalog. Choose a supported gem.');continue;}
+        if(new Set(matches.map(g=>g.skillId)).size!==1){add(gem.name+' identifies multiple skills. Choose an unambiguous gem.');continue;}
+        if(!Number.isInteger(gem.level)||gem.level<1||gem.level>40){add(gem.name+': supply a supported base gem level.');continue;}
+        const requirements=matches.map(g=>g.levelRequirements?.[gem.level]);
+        if(requirements.some(r=>!Number.isInteger(r)||r<0||r>100)||new Set(requirements).size!==1){add(gem.name+' level '+gem.level+': the character-level requirement is not established in this catalog.');continue;}
+        const required=requirements[0];
+        if(Number.isInteger(characterLevel)&&required>characterLevel){
+          const compatible=Object.entries(matches[0].levelRequirements).filter(([level,req])=>Number(level)<=matches[0].naturalMaxLevel&&req<=characterLevel).map(([level])=>Number(level));
+          const maximum=compatible.length?Math.max(...compatible):null;
+          add(gem.name+' level '+gem.level+' requires character level '+required+'; the requested character is level '+characterLevel+'.'+(maximum?' Highest normal base gem level supported by this table: '+maximum+'.':''));
+        }
+      }
+    }
+    return {valid:issues.length===0,issues,scope:'Gem identity and base level requirements only. Native PoB2 must still check attributes, support compatibility and the complete build.'};
+  }
   function parseBrief(request,context={}){
     if(typeof request!=='string'||request.trim().length<5||request.length>6000)throw new Error('Describe your build in 5–6,000 characters.');
     const levelMatches=[...request.matchAll(/\b(?:level|lvl|lv)\s*[-:]?\s*(\d{1,3})\b/gi)].map(m=>Number(m[1]));
@@ -63,5 +85,5 @@
     const upgrades=[];for(let i=1;i<frontier.length;i++){const a=frontier[i-1],b=frontier[i];upgrades.push({from:a.id,to:b.id,extraCost:b.cost-a.cost,dpsChange:b.stats.CombinedDPS/a.stats.CombinedDPS-1,ehpChange:b.stats.TotalEHP/a.stats.TotalEHP-1});}
     return {accepted,excluded,frontier:frontier.map(c=>c.id),near,upgrades,scope:'Compared candidates only. DPS and effective hit pool do not measure every defence, sustain property or practical clear speed.'};
   }
-  return {planSchema,validatePlan,validateSchema,parseBrief,compareCandidates,slots};
+  return {planSchema,validatePlan,validateSchema,checkSkills,parseBrief,compareCandidates,slots};
 });

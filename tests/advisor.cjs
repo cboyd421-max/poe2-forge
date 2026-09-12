@@ -4,6 +4,36 @@ const requestText='I want a werewolf build for my level 65 Gemling Legionaire. M
 test('Whole-build brief recognizes the acceptance request and uses a spending ceiling',()=>{const b=core.parseBrief(requestText);assert.equal(b.level,65);assert.equal(b.className,'Mercenary');assert.equal(b.ascendancy,'Gemling Legionnaire');assert.equal(b.archetype,'Werewolf');assert.deepEqual(b.budget,{amount:6000,currency:'divine'});assert.equal(b.spendingRule,'ceiling');assert.deepEqual(b.priorities,['damage','survival','speed','value']);assert.equal(b.unresolvedRequest,requestText);});
 test('Brief keeps ambiguity and imported-character conflicts visible',()=>{const b=core.parseBrief('Level 65 Gemling, 6k div', {level:62,ascendancy:'Deadeye'});assert.equal(b.budget.amount,6000);assert.equal(b.issues.length,2);assert.equal(core.parseBrief('Level 65 now, level 90 later, 6,000 divines').issues.length,1);assert.equal(core.parseBrief('Spend 5 div or 50 exalted').budget,null);assert.throws(()=>core.parseBrief('level 999 Gemling'));assert.throws(()=>core.parseBrief('x'.repeat(6001)));});
 function proposal(){return {summary:'Evidence is incomplete.',feasibility:'needs-evidence',questions:['Confirm remaining trial rewards.'],sources:['source1'],alternatives:[{name:'Wolf direction',focus:'balanced',rationale:'Investigate the werewolf interactions in the cited record.',tradeoffs:['Practical clear speed needs testing.'],sources:['source1'],gear:[],skills:[],treeNodeIds:null,progression:[],unknowns:['A complete current tree and equipment are missing.']}]};}
+const catalog=require('../poe2forge-planner-data.json');
+const skillOption=(name,level)=>({skills:[{name:'Skill group',gems:[{name,level,quality:0}]}]});
+test('Live-response regressions flag invented gems and level-20 werewolf gems at character level 65',()=>{
+  assert.match(core.checkSkills(skillOption('Persistence Ground I',1),catalog,65).issues.join(' '),/not in.*catalog/);
+  assert.equal(core.checkSkills(skillOption('Purity of Ice',15),catalog,65).valid,true);
+  for(const name of ['Pounce','Shred','Cross Slash','Lunar Assault','Lunar Blessing','Arctic Howl']){
+    const high=core.checkSkills(skillOption(name,20),catalog,65);assert.equal(high.valid,false,name);assert.match(high.issues.join(' '),/requires character level 90/);assert.match(high.issues.join(' '),/base gem level.*15/);
+    assert.equal(core.checkSkills(skillOption(name,15),catalog,65).valid,true,name);
+  }
+});
+test('Gem checks enforce level boundaries without silently changing the proposal',()=>{
+  const option=skillOption('Pounce',16),before=JSON.stringify(option);
+  assert.equal(core.checkSkills(option,catalog,65).valid,false);assert.equal(core.checkSkills(option,catalog,66).valid,true);assert.equal(JSON.stringify(option),before);
+  assert.equal(core.checkSkills(skillOption('Pounce',15),catalog,63).valid,false);assert.equal(core.checkSkills(skillOption('Pounce',15),catalog,64).valid,true);
+  assert.equal(core.checkSkills(skillOption('Cooldown Recovery I',1),catalog,65).valid,true);
+  assert.equal(core.checkSkills(skillOption('Cooldown Recovery I',20),catalog,65).valid,false);
+});
+test('Unknown requirements, ambiguous names and missing character level fail closed',()=>{
+  const option=skillOption('Pounce',1),missing={gems:{a:{name:'Pounce',skillId:'a'}}};
+  assert.match(core.checkSkills(option,missing,65).issues.join(' '),/not established/);
+  assert.match(core.checkSkills(option,{gems:{...missing.gems,b:{name:'Pounce',skillId:'b'}}},65).issues.join(' '),/multiple skills/);
+  assert.equal(core.checkSkills(option,catalog,null).valid,false);assert.equal(core.checkSkills(skillOption('pounce',1),catalog,65).valid,false);
+  for(const level of [0,41,1.5,null])assert.equal(core.checkSkills(skillOption('Pounce',level),catalog,65).valid,false);
+});
+test('Requirement extraction reads numeric level tables and leaves code inert',()=>{
+  const {parseLevels}=require('../tools/build-gem-requirements.cjs');
+  const lua='skills["Example"] = {\n\tlevels = {\n\t\t[1] = { 15, levelRequirement = 0, cost = { Mana = 10, }, },\n\t\t[15] = { levelRequirement = 64, },\n\t\t[16] = { levelRequirement = os.execute("bad"), },\n\t\t[17] = { levelRequirement = -1, },\n\t},\n}\n';
+  assert.deepEqual(parseLevels(lua),{Example:{1:0,15:64}});assert.deepEqual(parseLevels(lua.replace(/\n/g,'\r\n')),parseLevels(lua));
+  assert.equal(catalog.sources.gemRequirements.matched,Object.keys(catalog.gems).length);assert.match(catalog.sources.gemRequirements.manifestSha256,/^[a-f0-9]{64}$/);
+});
 test('AI results reject invented metrics, foreign source IDs, malformed changes and extra properties',()=>{const p=proposal();core.validatePlan(p,['source1']);assert.throws(()=>core.validatePlan({...p,dps:123456},['source1']));assert.throws(()=>core.validatePlan(p,[]));const bad=proposal();bad.alternatives[0].treeNodeIds=[1,1];assert.throws(()=>core.validatePlan(bad,['source1']));const unsafe=proposal();unsafe.alternatives[0].gear=[{slot:'whatever',target:'bad',itemText:null,sources:[]}];assert.throws(()=>core.validatePlan(unsafe,['source1']));});
 test('Proposed builds and their item or skill directions cannot omit citations',()=>{
   for(const change of [p=>p.sources=[],p=>p.alternatives[0].sources=[],p=>p.alternatives[0].gear=[{slot:'Amulet',target:'A life amulet',itemText:null,sources:[]}],p=>p.alternatives[0].skills=[{name:'Shred',gems:[{name:'Shred',level:1,quality:0}],sources:[]}]]){const p=proposal();change(p);assert.throws(()=>core.validatePlan(p,['source1']),/evidence/);}
