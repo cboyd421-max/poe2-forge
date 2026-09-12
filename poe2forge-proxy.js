@@ -39,7 +39,7 @@ const { spawn } = require('child_process');
 // Load .env file if present — SUPPORTED KEYS ONLY. Anything else is left
 // untouched; retired credential keys are recorded by name for the startup
 // notice, but their values never enter process.env.
-const SUPPORTED_ENV_KEYS = ['PORT', 'POB2_PATH', 'POB2_PYTHON', 'CONTACT_EMAIL'];
+const SUPPORTED_ENV_KEYS = ['PORT', 'POB2_PATH', 'POB2_PYTHON', 'CONTACT_EMAIL', 'OPENAI_API_KEY', 'OPENAI_MODEL'];
 const RETIRED_KEY_NAMES = ['POESESSID', 'POE_ACCOUNT'];
 const envFileRetiredKeys = [];
 try {
@@ -286,7 +286,7 @@ function handlePob2Launch(res) {
   const childEnv = { ...process.env };
   // Windows can preserve mixed casing in inherited environment names.
   for (const k of Object.keys(childEnv)) {
-    if (RETIRED_KEY_NAMES.includes(k.toUpperCase())) delete childEnv[k];
+    if (RETIRED_KEY_NAMES.includes(k.toUpperCase()) || k.toUpperCase() === 'OPENAI_API_KEY') delete childEnv[k];
   }
   let responded = false;
   const respond = (code, payload) => {
@@ -327,6 +327,9 @@ const STATIC_FILES = {
   'poe2forge-workshop.js':     'application/javascript; charset=utf-8',
   'poe2forge-trade.js':        'application/javascript; charset=utf-8',
   'poe2forge-workshop.css':    'text/css; charset=utf-8',
+  'poe2forge-advisor-core.js': 'application/javascript; charset=utf-8',
+  'poe2forge-advisor.js':      'application/javascript; charset=utf-8',
+  'poe2forge-advisor.css':     'text/css; charset=utf-8',
   'poe2db-base-types.json':     'application/json; charset=utf-8',
   'poe2db-skills.json':         'application/json; charset=utf-8',
   'poe2db-uniques.json':        'application/json; charset=utf-8',
@@ -379,7 +382,7 @@ function serveStatic(reqPath, res) {
 }
 
 // ── MAIN SERVER ───────────────────────────────────────────────────────────────
-let localCalculator, localKnowledge;
+let localCalculator, localKnowledge, localAdvisor;
 function handleRequest(req, res) {
   if (!gateRequest(req, res)) return;
 
@@ -387,6 +390,12 @@ function handleRequest(req, res) {
 
   const url = new URL(req.url, `http://localhost:${PORT}`);
   const reqPath = url.pathname;
+
+  if (['/advisor-status','/advisor-config','/advisor-plan'].includes(reqPath)) {
+    localAdvisor ||= require('./poe2forge-advisor-server').createAdvisor({port:PORT});
+    localAdvisor.handle(req,res,reqPath);
+    return;
+  }
 
   if (reqPath === '/knowledge-status' || reqPath === '/knowledge-search') {
     localKnowledge ||= require('./poe2forge-knowledge').createKnowledgeService({port:PORT});

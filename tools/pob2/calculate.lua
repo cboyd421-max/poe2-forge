@@ -54,7 +54,7 @@ if selected then
 end
 if launch.promptMsg then error(launch.promptMsg) end
 local stats = {}
-local keys = {'CombinedDPS','TotalDPS','FullDPS','Life','EnergyShield','Mana','Spirit','Armour','Evasion','TotalEHP','FireResist','ColdResist','LightningResist','ChaosResist','PhysicalMaximumHitTaken','FireMaximumHitTaken','ColdMaximumHitTaken','LightningMaximumHitTaken','ChaosMaximumHitTaken','BlockChance','EvadeChance','LifeRegen','LifeLeechGainRate'}
+local keys = {'CombinedDPS','TotalDPS','FullDPS','Life','EnergyShield','Mana','Spirit','Armour','Evasion','TotalEHP','FireResist','ColdResist','LightningResist','ChaosResist','PhysicalMaximumHitTaken','FireMaximumHitTaken','ColdMaximumHitTaken','LightningMaximumHitTaken','ChaosMaximumHitTaken','BlockChance','EvadeChance','LifeRegen','LifeLeechGainRate','MovementSpeedMod','EffectiveMovementSpeedMod','Speed','ManaRegenRecovery','ManaLeechGainRate','EnergyShieldRegenRecovery'}
 for _, key in ipairs(keys) do
     local value = build.calcsTab.mainOutput[key]
     if type(value) == 'number' and value == value and math.abs(value) < math.huge then stats[key] = value end
@@ -81,4 +81,5 @@ if _FORGE_OPTIMIZE and _FORGE_OPTIMIZE ~= '' then
     result.version = launch.versionNumber
     return require('dkjson').encode(result)
 end
-return require('dkjson').encode({version=launch.versionNumber,stats=stats,skill=group and skillName(group) or 'Default attack',skillGroup=build.mainSocketGroup,skills=skills,level=build.characterLevel})
+local validate = dofile(_FORGE_HELPERS .. '/validate.lua')
+return require('dkjson').encode({version=launch.versionNumber,stats=stats,skill=group and skillName(group) or 'Default attack',skillGroup=build.mainSocketGroup,skills=skills,level=build.characterLevel,validation=validate(build)})

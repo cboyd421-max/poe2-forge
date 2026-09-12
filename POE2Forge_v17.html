@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>POE2 FORGE — Build Optimizer v17</title>
 <link rel="stylesheet" href="poe2forge-workshop.css">
+<link rel="stylesheet" href="poe2forge-advisor.css">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <!-- Phase 3: curated build codes loaded from sidecar so the main HTML stays
      editable. window.GALLERY_CODES = { slug: 'eNr...', ... } -->
@@ -2625,6 +2626,7 @@ input[type=range]:disabled { opacity: 0.4; cursor: not-allowed; }
   <div class="top-tabs">
     <button class="top-tab" data-tab="welcome" onclick="switchTab('welcome')">Welcome</button>
     <button class="top-tab" data-tab="optimizer" onclick="switchTab('optimizer')">Optimizer</button>
+    <button class="top-tab" data-tab="advisor" onclick="switchTab('advisor')">Plan a build</button>
     <button class="top-tab" data-tab="workshop" onclick="switchTab('workshop')">Build Workshop</button>
     <button class="top-tab" data-tab="theorycraft" onclick="switchTab('theorycraft')">Theorycraft</button>
   </div>
@@ -2838,6 +2840,27 @@ input[type=range]:disabled { opacity: 0.4; cursor: not-allowed; }
 </div>
 
 <!-- ═════════════════════════ THEORYCRAFT TAB ═════════════════════════ -->
+<div class="tab-content" id="tab-advisor">
+  <main class="advisor">
+    <header class="advisor-head"><span class="workshop-eyebrow">Ideas → evidence → measured choices</span><h1>A build that fits you.</h1><p>Describe your character, playstyle and budget. Explore the knowledge library, develop options, then compare complete builds with PoB2.</p></header>
+    <div id="advisor-status" role="status" aria-live="polite"></div>
+    <section class="advisor-card">
+      <label for="advisor-request">What would you like to build?</label>
+      <textarea id="advisor-request" rows="4" maxlength="6000" placeholder="I want a werewolf build for my level 65 Gemling Legionnaire. My budget is 6,000 Divines. Compare damage, speed and survival, and show where I can spend less."></textarea>
+      <div class="advisor-form"><label>League<input id="advisor-league" maxlength="100" value="Forbidden Rites"></label><label>Gear budget ceiling<input id="advisor-budget" type="number" min="0.01" step="any" placeholder="From your request"></label><label>Currency<select id="advisor-currency"><option value="divine">Divine</option><option value="exalted">Exalted</option><option value="chaos">Chaos</option></select></label></div>
+      <div class="advisor-actions"><button id="advisor-research" class="primary">Research my build</button><button id="advisor-plan">Develop options with AI</button><button id="advisor-cancel" hidden>Cancel</button></div>
+      <p id="advisor-connection" class="advisor-muted"></p>
+      <details><summary>AI connection</summary><p>Planning sends your request, a character summary and relevant source excerpts to OpenAI. Project memories stay local. Your API key stays in this server session and is cleared from this form after connecting.</p><div class="advisor-form"><label>OpenAI API key<input id="advisor-key" type="password" autocomplete="off" spellcheck="false"></label><label>Model<input id="advisor-model" value="gpt-5.4" maxlength="120"></label></div><div class="advisor-actions"><button id="advisor-connect">Connect OpenAI</button><button id="advisor-disconnect">Clear session connection</button></div></details>
+    </section>
+    <section id="advisor-brief" class="advisor-card" hidden></section>
+    <section id="advisor-plan-results" hidden></section>
+    <section id="advisor-evidence" class="advisor-card" hidden><h2>Evidence behind the options</h2><p id="advisor-coverage" class="advisor-muted"></p><div id="advisor-sources"></div></section>
+    <section class="advisor-card"><h2>Compare complete builds</h2><p>Keep every tree, skill, item, flask and charm in each PoB2 code. Calculate under matching character and configuration settings, then compare the observed gear costs.</p>
+      <details id="advisor-add-panel"><summary>Add a candidate</summary><label>Candidate name<input id="advisor-candidate-name" maxlength="100" placeholder="Best value option"></label><label>Complete PoB2 code<textarea id="advisor-candidate-code" rows="3" spellcheck="false"></textarea></label><div class="advisor-actions"><button id="advisor-add">Add PoB2 candidate</button><button id="advisor-current">Add current Forge build</button></div></details>
+      <div class="advisor-actions"><button id="advisor-calculate" class="primary">Calculate and compare</button></div><div id="advisor-candidates"></div><div id="advisor-comparison"></div>
+    </section>
+  </main>
+</div>
 <div class="tab-content" id="tab-workshop">
   <main class="workshop">
     <div class="workshop-head">
@@ -3551,6 +3574,7 @@ function switchTab(tab) {
 
   if (tab === 'welcome') runSetupCheck();
   if (tab === 'workshop') window.ForgeWorkshop?.refresh();
+  if (tab === 'advisor') window.ForgeAdvisor?.refresh();
   if (tab === 'optimizer') {
     renderOptimizerLeftPanel();
     renderOptimizerCenterPanel();
@@ -6600,6 +6624,8 @@ init();
 </script>
 <script src="poe2forge-trade.js"></script>
 <script src="poe2forge-workshop.js"></script>
+<script src="poe2forge-advisor-core.js"></script>
+<script src="poe2forge-advisor.js"></script>
 
 <div style="position:fixed;bottom:6px;left:12px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.5px;color:#5a5040;z-index:60;pointer-events:none">This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</div>
 

@@ -1,0 +1,36 @@
+# Build advisor
+
+Open **Plan a build** in local Forge. Describe an entire build, research the recovered library, then use **Develop options with AI** to ask OpenAI for source-linked directions. The level-65 Gemling/werewolf/6,000-Divine request is covered by the request and browser acceptance fixtures, including the spelling variant “Legionaire.”
+
+## Connect OpenAI
+
+Expand **AI connection**, enter an API key and choose **Connect OpenAI**. This stores the key in server memory for the current session, never browser storage or a tracked file. The form clears the key after submission. Restarting the server clears a session key. Alternatively set `OPENAI_API_KEY` and optionally `OPENAI_MODEL` in the server environment or the existing gitignored `.env`. The default model is `gpt-5.4`; account/model availability is subject to the API account. Clearing the session connection does not remove an environment key.
+
+The server calls the [Responses API with Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs), a strict JSON schema, `store:false`, a 9,000-token output ceiling and a three-minute timeout. It makes one API request per explicit planning action; there is no automatic retry, background billing loop or model tool execution. A generation sends the request, a character summary and at most 18 relevant source excerpts. Project-memory records stay local. API errors do not return provider response bodies or keys to the browser. The UI never receives the API key from the server. This implementation uses a [model supporting structured output](https://developers.openai.com/api/docs/models/gpt-5.4).
+
+## Evidence and candidate generation
+
+AI output supplies reasoning, alternative loadouts, skill/support groups, progression, source IDs and unresolved facts. It has no fields for calculated DPS, EHP or current prices. Responses with unexpected properties, invalid ranges, invented source IDs or duplicate gear/tree entries are rejected. Schema conformance does not prove factual correctness: outputs remain labeled **planning directions, not yet calculated**. Historical data stays labeled historical; it is not upgraded simply because the model cited it.
+
+**Prepare complete candidate** requires complete item text, skill groups and known tree IDs, with no unresolved input gaps. It uses the unchanged source character and requested level/ascendancy, preserves inactive equipment/skill/tree sets and unknown XML sections, replaces only the active loadout, removes stale calculated statistics and sends the result to PoB2. It refuses to silently apply a partial direction or a plan based on a changed source build. An incomplete direction can still help the user build a candidate in PoB2 and bring its complete code back.
+
+## Compare complete builds and costs
+
+Add up to eight complete PoB2 codes or add the current Forge build. Original source codes are preserved, including skills, tree, flasks, charms, jewels, inactive sets and unrecognized XML sections. Calculation uses the installed native PoB2 engine. The batch requires matching level, class, ascendancy and configuration; response hashes bind results to each exact code. A cancelled or failed batch does not attach a partial set of new results.
+
+Native input checks expose PoB2 warnings, unmet attributes, item/gem level requirements, unknown gems/modifiers, missing requested passive nodes and conservative point/connectivity checks. These checks do not establish actual quest/trial rewards, legal item crafting, market availability, practical sustain or full patch accuracy. Native warnings exclude a candidate from the budget ranking instead of treating it as a valid optimized result.
+
+For each candidate enter its observed full gear cost and observation time, and mark whether the cost covers all equipped items, flasks, charms and jewels. These are **user-observed prices**, not independently verified listings. Only complete, same-currency, same-league observations from the last 24 hours can enter budget comparisons. Changing a candidate's code requires a new price observation. There is no inferred exchange rate.
+
+The comparison shows the non-dominated choices among the supplied candidates, incremental spending, and cheaper alternatives within 5% of the comparison's DPS and EHP. It never claims a market-wide optimum. Other defences, recovery and practical clear speed must also be reviewed. A 6,000-Divine budget is a ceiling, not a target to exhaust.
+
+Complete PoB2 codes can be copied back without reconstructing their source. `.build` guides use the existing ID translator; the advisor refuses a guide export that would omit unsupported data and explains the omissions. This is a guide-format limitation, not a loss from the complete PoB2 code.
+
+## Validation and current limits
+
+- `node --test tests/advisor.cjs tests/knowledge.cjs`: request parsing, schema/citation validation, budget trade-offs, invalid price/calculation exclusions, local access gates and a mocked OpenAI transport.
+- `node tests/advisor-browser.cjs`: broad request research, inert source rendering, AI direction labeling, complete-code preservation, cost comparisons, cancellation, mismatched results/settings, active-section assembly and mobile layout. Uses synthetic local fixtures, with no API charges.
+- Existing Workshop, calculation-service, export, trade and static-server regression suites remain applicable.
+- Native PoB2 0.23.1 validation was separately exercised against an existing level-89 fixture, a controlled single-skill variant and an invalid low-level variant. The original fixture triggered Intelligence and skill-group warnings; the single-skill control passed and the invalid-level control was rejected. These are validation controls, not new build recommendations.
+
+An actual OpenAI generation still needs a configured API key and live acceptance check. Full historical dataset reconciliation and a legal, priced, calculated level-65 werewolf Gemling are not established by these tests. No live market ingestion is added.

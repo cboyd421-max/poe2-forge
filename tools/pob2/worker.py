@@ -68,6 +68,12 @@ def run():
             global_string('_FORGE_ASCENDANCY', root.find('Build').get('ascendClassName', 'None'))
             global_string('_FORGE_SKILL', str(skill or ''))
             global_string('_FORGE_OPTIMIZE', json.dumps(optimization) if optimization else '')
+            tree = root.find('Tree')
+            specs = tree.findall('Spec') if tree is not None else []
+            spec_index = int(tree.get('activeSpec', '1')) - 1 if tree is not None else 0
+            spec = specs[spec_index] if 0 <= spec_index < len(specs) else None
+            node_ids = [int(value) for value in spec.get('nodes', '').split(',') if value.strip()] if spec is not None else []
+            global_string('_FORGE_VALIDATION_INPUT', json.dumps({'nodes': node_ids, 'level': int(root.find('Build').get('level', 0))}))
             script = Path(__file__).with_name('calculate.lua').read_bytes()
             status = lua.luaL_loadbuffer(state, script, len(script), b'ForgeCalculator')
             if not status:
