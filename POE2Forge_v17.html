@@ -2847,6 +2847,8 @@ input[type=range]:disabled { opacity: 0.4; cursor: not-allowed; }
     <section class="advisor-card">
       <label for="advisor-request">What would you like to build?</label>
       <textarea id="advisor-request" rows="4" maxlength="6000" placeholder="I want a werewolf build for my level 65 Gemling Legionnaire. My budget is 6,000 Divines. Compare damage, speed and survival, and show where I can spend less."></textarea>
+      <label>Reference build<select id="advisor-reference"><option value="">No preset baseline</option><option value="woolie-wolfman">Woolie's Wolfman · adapt skills and gear</option></select></label>
+      <p class="advisor-muted">The Wolfman reference starts from Early Endgame, with later gear as upgrade targets. It is an Oracle guide; your requested class and level still govern the plan. Intentional Gemling utility groups can remain socketed without being part of your rotation.</p>
       <div class="advisor-form"><label>League<input id="advisor-league" maxlength="100" value="Forbidden Rites"></label><label>Gear budget ceiling<input id="advisor-budget" type="number" min="0.01" step="any" placeholder="From your request"></label><label>Currency<select id="advisor-currency"><option value="divine">Divine</option><option value="exalted">Exalted</option><option value="chaos">Chaos</option></select></label></div>
       <div class="advisor-actions"><button id="advisor-research" class="primary">Research my build</button><button id="advisor-plan">Develop options with AI</button><button id="advisor-cancel" hidden>Cancel</button></div>
       <p id="advisor-connection" class="advisor-muted"></p>

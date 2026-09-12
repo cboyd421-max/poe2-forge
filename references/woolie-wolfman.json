@@ -1,0 +1,58 @@
+{
+  "record": {
+    "title": "Woolie Wolfman Werewolf skills and gear baseline",
+    "url": "https://mobalytics.gg/poe-2/builds/woolie-wolfman",
+    "observedAt": "2026-09-12T03:02:01Z",
+    "pagePatchLabel": "0.5.5 FR",
+    "pageUpdatedLabel": "Aug 30, 2026",
+    "sourceCharacter": "Druid Oracle",
+    "purpose": "Reference loadout facts for adapting a Werewolf to the requested character. No change to the requested class, level or budget.",
+    "variant": "Early Endgame",
+    "skills": [
+      {"name":"Shred","gems":["Shred","Rapid Attacks II","Elemental Armament III","Crescendo II","Close Combat II"]},
+      {"name":"Lunar Assault","gems":["Lunar Assault","Ancestral Call II","Elemental Armament II","Ice Bite II","Magnified Area II"]},
+      {"name":"Pounce","gems":["Pounce","Freezing Mark","Charged Mark","Mark of Siphoning II","Ice Bite II"]},
+      {"name":"Arctic Howl","gems":["Arctic Howl","Cold Exposure","Ice Bite II","Deep Freeze","Tireless"]},
+      {"name":"Cross Slash","gems":["Cross Slash","Elemental Armament III","Culmination II","Concentrated Area","Execute II"]},
+      {"name":"Savage Fury","weaponSet":2,"gems":["Savage Fury","Prolonged Duration II"]},
+      {"name":"Herald of Ice","gems":["Herald of Ice","Magnified Area II","Frozen Spite","Elemental Armament II"]},
+      {"name":"Lunar Blessing","gems":["Lunar Blessing","Cooldown Recovery II","Elemental Armament II","Prolonged Duration II","Efficiency II"]},
+      {"name":"Eternal Rage","gems":["Eternal Rage"]}
+    ],
+    "gear": {
+      "Weapon 1":"Cruel Talisman",
+      "Gloves":"Baroque Gloves",
+      "Boots":"Stone Greaves",
+      "Body Armour":"Conjurer Mantle",
+      "Ring 1":"Amethyst Ring",
+      "Ring 2":"Pearl Ring",
+      "Helmet":"Hallowed Crown",
+      "Belt":"Wide Belt",
+      "Amulet":"Stellar Amulet"
+    },
+    "gearDirection": [
+      "Physical/cold talisman damage, skill levels, critical damage bonus and attack speed are guide priorities, not measured optimal weights for Gemling.",
+      "Guide suggests Spiny, Fungal and Maji Talisman as weapon upgrade bases; check character-level requirements before using them.",
+      "At least 30 additional Spirit on body armour or amulet plus completed Interludes is the guide's prerequisite for replacing Ferocious Roar with Eternal Rage.",
+      "Guide's early anoint progression: Sundering, then Overwhelming Strike."
+    ],
+    "progressionReference": {
+      "variant":"Late Endgame",
+      "gear":{"Weapon 1":"Spiny Talisman","Amulet":"Solar Amulet","Body Armour":"Death Mantle","Boots":"Sekhema Sandals","Ring 1":"Sapphire Ring","Helmet":"Divine Crown","Gloves":"Baroque Gloves","Belt":"Fine Belt"},
+      "changes":["Garukhan's Resolve can replace Close Combat II on Shred; the guide reserves Shred's fifth support socket for character level 90.","Guide's Blood Magic transition requires life leech and life recovery on kill; do not copy its Oracle-specific tree or assume this transition is optimal for Gemling.","Late guide names Ultimate Life Flask with increased recovery and charges gained over time; complete rolls and character eligibility still require validation."]
+    }
+  },
+  "comparison": {
+    "linkedPobUrl":"https://pobb.in/Y-HFCQ7bf6FN",
+    "linkedPobObservedTitle":"Level 96 Hybrid Crit Shred Oracle",
+    "linkedPobPatchLabel":"0.4",
+    "conflicts":["The linked PoB is older than the page's 0.5.5 label.","Early variant notes still mention Bhatair's Vengeance, while the overview and displayed skill row use Ice Bite II after the stated patch change."]
+  },
+  "limits":[
+    "Observed names and groupings, not a fully extracted or validated build. Item rolls, gem levels, quality, complete tree, flask/charm loadout and current prices are not established here.",
+    "Early Endgame is the starting reference for level 65, not proof every displayed item/support is usable at that level. Late Endgame is progression evidence only.",
+    "Freezing Mark in Pounce is an active skill gem, not a support colour to count.",
+    "Oracle's Forced Outcome critical breakpoint and Entwined Realities allocations must not be transferred to Gemling.",
+    "Keep intentional Gemling utility groups socketed even if they are never cast; do not confuse uncast skills with disabled or incompatible supports."
+  ]
+}

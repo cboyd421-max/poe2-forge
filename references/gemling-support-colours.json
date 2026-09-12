@@ -1,0 +1,13 @@
+{
+  "record": {
+    "title":"Gemling Legionnaire support colour utility groups",
+    "url":"https://poe2db.tw/us/Gemling_Legionnaire",
+    "observedAt":"2026-09-12T03:02:01Z",
+    "GemStudded":{"condition":"Allocated node; every colour tied for the highest socketed support count qualifies.","Red":"Removes the critical damage bonus of incoming hits.","Blue":"30% less skill cost.","Green":"40% less movement speed penalty while using skills and moving."},
+    "ThaumaturgicalInfusion":{"condition":"Allocated node; one maximum resistance point per three socketed supports of the corresponding colour.","Red":"Fire","Blue":"Cold","Green":"Lightning"},
+    "IntegratedEfficiency":{"condition":"Allocated node; counts connected supports for the affected skill, not unrelated utility groups.","Red":"20% increased damage per connected red support.","Blue":"20% increased critical hit chance per connected blue support.","Green":"6% increased skill speed per connected green support."},
+    "utilityStrategy":"Additional legal skill/support groups may be intentionally socketed without casting their skills, to tune global colour counts. Model them separately from combat rotation; do not delete them just because they contribute no direct DPS."
+  },
+  "comparison":{"nativeEngine":"Installed PoB2 v0.23.1, TreeData/0_5/tree.lua and Modules/CalcSetup.lua","result":"The captured native node wording agrees with the observed PoE2DB entries. Native counts use enabled socket groups and resolved support effects, without requiring that the skill be the main damage skill.","implementationConflict":"CalcSetup uses if/elseif for MostNumerousRed/Green/BlueSocketedSupports, so only the first tied colour is activated. Forge reports the mismatch; it does not silently change engine calculations."},
+  "limits":["This does not establish legal sockets, attributes, skill availability or duplicates for a proposed filler group. Check complete inputs.","Do not turn an uncast utility group off in PoB merely to exclude it from damage; disabling a group changes the counted supports.","PoB2's code documents a weapon-set support-count limitation. A weapon-swap colour audit still needs in-game confirmation.","Gem Studded colour bonuses require the node to be allocated. Counts alone do not grant the bonuses."]
+}

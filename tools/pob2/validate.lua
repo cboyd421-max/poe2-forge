@@ -36,6 +36,8 @@ return function(build)
             end
         end
     end
+    local supportAudit = dofile(_FORGE_HELPERS .. '/support-audit.lua')(build)
+    for _, text in ipairs(supportAudit.issues) do issue(text) end
     local normal, ascendancy, secondary, sockets, set1, set2 = build.spec:CountAllocNodes()
     -- This is an upper bound; actual earned quest/trial points are not inferred.
     local maxNormal = build.characterLevel - 1 + (build.maxWeaponSets or 0) + (output.ExtraPoints or 0)
@@ -51,5 +53,5 @@ return function(build)
         end
     end
     if requested.level and requested.level ~= build.characterLevel then issue('PoB2 changed the requested character level') end
-    return {valid=#issues==0, issues=issues, scope='Installed PoB2 input checks. Actual quest/trial rewards, legal affix generation, market availability and gameplay sustain are not established.', equipment=equipment, passivePoints=normal, ascendancyPoints=ascendancy}
+    return {valid=#issues==0, issues=issues, scope='Installed PoB2 input checks. Actual quest/trial rewards, legal affix generation, market availability and gameplay sustain are not established.', equipment=equipment, passivePoints=normal, ascendancyPoints=ascendancy, supportAudit=supportAudit}
 end
