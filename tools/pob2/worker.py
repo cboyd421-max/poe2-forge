@@ -73,7 +73,9 @@ def run():
             spec_index = int(tree.get('activeSpec', '1')) - 1 if tree is not None else 0
             spec = specs[spec_index] if 0 <= spec_index < len(specs) else None
             node_ids = [int(value) for value in spec.get('nodes', '').split(',') if value.strip()] if spec is not None else []
-            global_string('_FORGE_VALIDATION_INPUT', json.dumps({'nodes': node_ids, 'level': int(root.find('Build').get('level', 0))}))
+            jewel_slots = [{'nodeId': int(slot.get('nodeId', 0)), 'itemId': int(slot.get('itemId', 0))}
+                           for slot in spec.findall('./Sockets/Socket')] if spec is not None else []
+            global_string('_FORGE_VALIDATION_INPUT', json.dumps({'nodes': node_ids, 'jewels': jewel_slots, 'level': int(root.find('Build').get('level', 0))}))
             script = Path(__file__).with_name('calculate.lua').read_bytes()
             status = lua.luaL_loadbuffer(state, script, len(script), b'ForgeCalculator')
             if not status:

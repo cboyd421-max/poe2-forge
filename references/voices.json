@@ -1,0 +1,34 @@
+{
+  "record": {
+    "title": "Voices Sapphire and Sinister jewel socket comparisons",
+    "url": "https://poe2db.tw/us/Voices",
+    "observedAt": "2026-09-12T04:15:58.201Z",
+    "game": "Path of Exile 2",
+    "base": "Sapphire",
+    "limit": 1,
+    "publishedObservation": "The captured PoE2DB item has Allocates 2 Sinister Jewel sockets.",
+    "comparisonVariants": [
+      2,
+      3
+    ],
+    "purpose": "Compare no Voices against two-socket and three-socket loadouts at equal character level and passive-point budget.",
+    "nativeRules": [
+      "The installed PoB2 v0.23.1 item data includes both comparison variants.",
+      "Voices occupies an allocated normal socket and grants its Sinister sockets without additional normal passive points in the native controls.",
+      "Sinister sockets reject unique and relic jewels. Split Personality cannot fill a Voices socket.",
+      "The installed calculation code excludes Sinister sockets from corrupted-jewel effect scaling, radius functions and distance-from-start jewel scaling. Do not transfer normal-socket scaling assumptions to Voices."
+    ],
+    "costRule": "Compare Voices plus all additional jewels against the displaced normal-socket jewel and other upgrades at the same total spend. Do not treat empty sockets as damage or invent live market prices."
+  },
+  "comparison": {
+    "engine": "Installed PoB2 v0.23.1",
+    "controls": "Synthetic Mercenary controls retain ten normal points with no Voices, two sockets, or three sockets. A unique in a Sinister socket is removed by PoB2 and must fail Forge's requested-jewel retention check. Stored jewels in unallocated sockets are excluded from the active loadout.",
+    "authority": "Observed item data and installed engine behavior; not a complete live gameplay or market validation."
+  },
+  "limits": [
+    "No current price or universal best-value socket count is established.",
+    "An extra jewel with copied reference modifiers is a hypothetical sensitivity comparison, not an owned item, verified listing or proof of optimal affixes.",
+    "No-Voices and Voices variants must use the same combat assumptions, skill links, gear and point budget when isolating jewel effects.",
+    "Reaching another class starting area does not unlock Oracle-only passives."
+  ]
+}
