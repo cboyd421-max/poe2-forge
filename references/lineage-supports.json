@@ -1,0 +1,42 @@
+{
+  "record": {
+    "title": "Lineage Supports: Rakiata, Garukhan and Uul-Netol comparison constraints",
+    "observedAt": "2026-09-12",
+    "RakiatasFlow": {
+      "url": "https://poe2db.tw/us/Rakiatas_Flow",
+      "summary": "Green support for damaging hits; inverts enemy elemental resistance for supported hits. Item requires level 65. Its benefit depends on remaining enemy resistance and the support it replaces."
+    },
+    "GarukhansResolve": {
+      "url": "https://poe2db.tw/us/Garukhans_Resolve",
+      "summary": "Green attack support with a 50% critical-chance cap and bifurcated critical rolls. Item requires level 65. Recalculate using the actual ascendancy and critical investment; do not transfer an Oracle guide's ascendancy effects to Gemling."
+    },
+    "UulNetolsEmbrace": {
+      "url": "https://poe2db.tw/us/Uul-Netols_Embrace",
+      "summary": "Red Breachlord-category support: adds chaos based on physical damage and breaks armour through chaos hits. Item requires level 65. The captured current tooltip and installed engine agree on 40% physical gained as chaos and 20% of chaos damage as armour break."
+    },
+    "BhatairsVengeance": {
+      "url": "https://poe2db.tw/us/Bhatairs_Vengeance",
+      "summary": "A freeze-triggered buff grants extra cold damage based on Rage at the trigger, with a longer duration than Ice Bite II. Current tooltip: 1% per two Rage for 15 seconds. Do not assume an improvement over Ice Bite II or perpetual maximum Rage.",
+      "nativeLimit": "The captured native skill definition contains the Shatter Fang trigger and duration, but no damage stat mapping or corresponding configuration control was found. Its buff magnitude remains unverified in this engine; absence of a DPS increase is not evidence that it has no in-game effect."
+    },
+    "patchEvidence": {
+      "url": "https://www.pathofexile.com/forum/view-thread/3975218",
+      "version": "0.5.4",
+      "postedAt": "2026-06-25",
+      "summary": "GGG reduced the resistances of several pinnacle bosses and the cold resistances of Uhtred and Vorana. Inference: lower positive resistance reduces the value of resistance inversion. This note does not describe a direct Rakiata gem change."
+    },
+    "selectionRule": "Compare ordinary and compatible Lineage supports in complete builds. Include displaced supports, actual socket limits, utility links, Gemling colours and defence changes, conditional effects, matched enemies, verified asking prices and missing availability. Support colour balancing alone is not optimization."
+  },
+  "comparison": {
+    "nativeEngine": "Installed PoB2 v0.23.1, Data/Skills/sup_str.lua and sup_dex.lua; Modules/CalcOffence.lua and ConfigOptions.lua",
+    "result": "The three captured support mechanics agree with this installed engine. Native critical calculations include bifurcation. The standard-boss preset uses 30% elemental and 0% chaos resistance; explicit scenario controls are needed for other enemies and exposure.",
+    "itemRequirementLimit": "The native support level tables say levelRequirement=0, while these three gem item tooltips require character level 65. The catalog's base-level check alone is insufficient to establish item eligibility."
+  },
+  "limits": [
+    "This reference is a shortlist, not exhaustive Lineage coverage or a build recommendation.",
+    "No private character, price, seller or build code is included. Check current league availability separately.",
+    "Do not combine supports from the same category in one skill; validate resolved native support links.",
+    "Do not assume full armour-break, freeze, Rage, stolen buffs or other conditional uptime from a tooltip.",
+    "No full reconciliation of every current patch or installed-engine calculation is implied."
+  ]
+}
