@@ -18,7 +18,7 @@ function createAdvisor({root=__dirname,port,fetchImpl=fetch,env=process.env,libr
     const hits=lib.search(body.request,{limit:18,kinds:['mechanics','patch','guide','build']});
     const catalog=JSON.parse(fs.readFileSync(path.join(root,'poe2forge-planner-data.json'),'utf8'));
     const gems=Object.values(catalog.gems||{}).map(g=>g.name).filter((v,i,a)=>a.indexOf(v)===i);
-    const sources=hits.map(h=>({id:h.source.id,title:h.source.title,url:h.source.url||null,patch:h.source.patch,freshness:h.source.freshness,kind:h.source.kind,text:h.text}));
+    const sources=hits.map(h=>({id:h.source.id,title:h.source.title,url:h.source.url||null,patch:h.source.patch,freshness:h.source.freshness,observedAt:h.source.observedAt||null,numericAuthority:h.source.numericAuthority||'none',evidenceNotes:h.source.evidenceNotes||[],kind:h.source.kind,text:h.text}));
     const context={brief,coverage:lib.status().coverage,sources,gemNames:gems,currentBuild:body.buildContext||null};
     if(JSON.stringify(context).length>100000)throw new Error('Build context is too large.');
     const response=await fetchImpl('https://api.openai.com/v1/responses',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+c.key,'Content-Type':'application/json'},signal,body:JSON.stringify({model:c.model,store:false,instructions:SYSTEM,input:JSON.stringify(context),max_output_tokens:9000,text:{format:{type:'json_schema',name:'forge_build_plan',strict:true,schema:planSchema}}})});

@@ -30,6 +30,7 @@ function createLibrary(index){
     for(const d of docs){const s=sources.get(d.sourceId);if(kinds&&!kinds.includes(s.kind))continue;let score=0,matched=0;
       for(const [t,w]of weights){const count=d.counts.get(t)||0,title=d.titleTerms.has(t);if(count||title){const idf=Math.log(1+(docs.length-(frequencies.get(t)||0)+0.5)/((frequencies.get(t)||0)+0.5));score+=w*idf*((count/(count+1.2))+Number(title)*1.7);if(original.includes(t))matched++;}}
       if(!score)continue;score*=0.5+matched/Math.max(1,original.length);if(s.kind==='project')score*=0.3;
+      const age=Date.now()-Date.parse(s.observedAt);if(s.freshness==='observed-live'&&age>=-300000&&age<7*86400000)score*=s.structured?2.2:1.4;
       ranked.push({d,s,score});
     }
     ranked.sort((a,b)=>b.score-a.score||a.s.id.localeCompare(b.s.id));

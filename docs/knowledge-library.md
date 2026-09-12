@@ -25,3 +25,15 @@ Historical data remains labeled historical or requiring reconciliation. An acqui
 The first recovery run found 1,765 indexed source records and 3,890 passages, including 31 memories, 24 creator/shakedown build examples, 4 patch-note collections and one transcript bundle. Counts refer to records, not independent websites. The original engine's data stamp remained `0.5.4b`; the target patch was updated to `0.5.5b` after checking the [official patch notes](https://www.pathofexile.com/forum/view-thread/4004106). Full reconciliation is outstanding.
 
 Validation: `node --test tests/knowledge.cjs` covers retrieval, source categories, bounded inputs, source path omission, encoded build removal, private HTTP access and index reloads. `node tests/planner-static.cjs` covers the production static boundary. Tests use synthetic fixtures and never search user documents.
+
+## Focused reconciliation
+
+Add explicitly captured pages to the local configuration as `liveSources`, with `path`, `title`, `kind`, `url` and `observedAt`. These are observations of a page at a recorded time, not an automatic patch upgrade. Run `node tools/reconcile-knowledge.cjs <configuration.json>` to compare skill-detail pages with the historical `skill-records.json`, then rebuild the index. The reconciliation uses the selected engine checkout's existing pure `parseSkill` function; it does not invoke its retired trade client or fetch pages.
+
+The private report in `.forge-knowledge/reconciliation.json` records hashes of the baseline, parser and captured pages. New observations live separately in `.forge-knowledge/observations/`. A changed baseline, mismatched page identity or absent observation time fails the run. Non-skill pages stay reference-only. Object key order does not count as a mechanics change. Missing fields and numeric differences do.
+
+Structured observations are kept together in larger excerpts. Known historical tooltip corrections also travel in source metadata, so selecting a different passage cannot hide them from either the user or the OpenAI planner. A capture's range maximum is not a gem's cost at the requested level. Recent structured observations receive a retrieval preference for seven days, while their numerical authority still requires validation.
+
+The first focused werewolf pass found that Pounce matched the previously captured fields; Shred, Cross Slash, Lunar Assault, Lunar Blessing and Arctic Howl were absent from the old structured skill dataset. Those five now have separate live observations. Pounce's historical user-reported wolf-count correction remains flagged for current-patch confirmation. None of this establishes complete patch reconciliation, current item prices or an optimized legal build.
+
+Run `node --test tests/knowledge.cjs tests/knowledge-reconciliation.cjs tests/advisor.cjs` to verify record comparisons, immutable source handling, correction propagation, extracted atoms and evidence passed to the API adapter.
