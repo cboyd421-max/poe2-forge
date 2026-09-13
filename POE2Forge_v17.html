@@ -3771,7 +3771,7 @@ function renderOptimizerLeftPanel() {
     </div>
     <div class="share-build-row">
       <button class="share-build-btn skills" onclick="openSkillEditor()">⚙ Edit Skills</button>
-      <button class="share-build-btn tree" onclick="openTreeEditor()">✦ Edit Passive Tree</button>
+      <button class="share-build-btn tree" onclick="ForgeBuildReview.openCurrent()">✦ Skills &amp; Passive Tree</button><button class="share-build-btn tree" onclick="openTreeEditor()">Edit tree link</button>
       <button class="share-build-btn" onclick="openExportModal()">↗ Export Build (PoB2)</button>
     </div>
   `;
@@ -6646,6 +6646,103 @@ init();
 <script src="poe2forge-trade.js"></script>
 <script src="poe2forge-workshop.js"></script>
 <script src="poe2forge-advisor-core.js"></script>
+<style id="forge-build-review-style">
+#forge-build-review{width:min(1380px,96vw);max-width:96vw;height:92vh;max-height:92vh;padding:0;border:1px solid #695334;border-radius:14px;background:#11161d;color:#e7e9ed;box-shadow:0 30px 120px #000b;overflow:auto;font:14px/1.55 Arial,sans-serif}
+#forge-build-review::backdrop{background:#03070dcc}
+#forge-build-review header{display:flex;justify-content:space-between;gap:20px;padding:22px 28px 12px;background:#171e27}
+#forge-build-review header span{font-size:11px;letter-spacing:2px;color:#d0af6c}#forge-build-review h2{margin:4px 0;font-size:25px;color:#f3e5c4}#forge-build-review p{margin:8px 0}
+#forge-build-review button{font:inherit;cursor:pointer;color:#e6e9ed;background:#222c39;border:1px solid #475568;border-radius:6px;padding:9px 13px}#forge-build-review button:hover,#forge-build-review button:focus-visible{border-color:#d9b267;outline:2px solid #d9b267;outline-offset:2px}
+#forge-build-review #review-close{align-self:flex-start}#forge-build-review nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 28px;background:#171e27;position:sticky;top:0;z-index:2;border-bottom:1px solid #3c4553}
+#forge-build-review nav button[aria-pressed=true]{background:#d4ae65;color:#161b24;border-color:#d4ae65}#forge-build-review .review-validation{margin:0;padding:8px 28px;color:#9bd4ba;background:#15251f}#review-body{padding:16px 28px 26px}
+.review-route{padding:12px 16px;background:#202b36;border-left:3px solid #d4ae65}.review-map-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:20px;margin-top:18px}.review-map-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.review-map-tools span,.review-source{color:#a7b1c0;font-size:12px}#review-map{margin-top:10px;background:radial-gradient(ellipse at center,#1a2530,#0b1017);border:1px solid #394657;border-radius:10px;overflow:hidden}#review-map svg{display:block;width:100%;height:480px;touch-action:none;cursor:grab}#review-map line{stroke-width:4;vector-effect:non-scaling-stroke}#review-map line.allocated{stroke:#ba914e}#review-map line.nearby{stroke:#2f3f51;stroke-width:2}#review-map g.allocated circle{fill:#f1c77a;stroke:#fff0cb;stroke-width:2;vector-effect:non-scaling-stroke}#review-map g.nearby circle{fill:#263647;stroke:#5c728b;stroke-width:1;vector-effect:non-scaling-stroke}#review-map text{font:105px Arial;fill:#f4e3be;paint-order:stroke;stroke:#111923;stroke-width:22;pointer-events:none}#review-map g{cursor:pointer}#review-map g.is-selected circle,#review-map g:focus circle{stroke:#71e4d1;stroke-width:5}#review-node-detail{min-height:80px;padding:14px;background:#1c2631;border-radius:0 0 8px 8px}#review-node-detail small{color:#a3b1c3}#forge-build-review input{box-sizing:border-box;width:100%;margin:6px 0 10px;padding:10px;color:#e6e9ed;background:#10171f;border:1px solid #526174;border-radius:6px}#review-node-list{max-height:535px;overflow:auto;display:grid;gap:7px}#review-node-list button{text-align:left}#review-node-list small{display:block;color:#aebbcc;font-size:12px}#review-node-list [hidden]{display:none}.review-skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:16px}.review-skills article{background:#1b242f;border:1px solid #384758;border-radius:10px;padding:18px}.review-skills h3{margin:0 0 12px;color:#e6c48c;font-size:17px}.review-gem{padding:9px 12px;margin:6px 0;border-left:3px solid #a9c8e4;background:#253243}.review-gem.support{border-left-color:#ad9fc9;background:#222b37}.review-gem small{display:block;color:#adbdcd;font-size:12px}.review-skills pre,.review-notes{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 Arial,sans-serif;color:#c4d0df}#forge-build-review a{color:#9bcfff}
+@media(max-width:850px){.review-map-layout{grid-template-columns:1fr}#review-map svg{height:390px}#review-node-list{max-height:260px}#review-body{padding:14px}#forge-build-review header,#forge-build-review nav{padding:14px}#forge-build-review h2{font-size:20px}}
+
+</style>
+<script id="forge-build-review-script">
+/* Review the exact saved candidate. Opening this view never changes a build. */
+(function(root){
+  'use strict';
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const plain=s=>String(s).replace(/\[([^\]|]+)\|([^\]]+)\]/g,'$2').replace(/\[([^\]]+)\]/g,'$1');
+  function treeSelection(ids,data,version){
+    if(!data.pobTreeVersions.includes(version))return {nodes:[],missing:ids,supported:false};
+    return {nodes:[...new Set(ids)].map(id=>data.nodes[id]).filter(Boolean),missing:ids.filter(id=>!data.nodes[id]),supported:true};
+  }
+  function startAdvice(nodes,className){
+    const alternate=nodes.filter(n=>n.type==='start'&&!n.classes.includes(className));
+    if(alternate.some(n=>n.id===61525)&&className==='Mercenary')return 'Druid-side route: the Templar variant of Split Personality opens this shared starting point. You remain a Mercenary / Gemling. Use an ordinary allocated jewel socket for setup; the unique Ruby cannot go in a Sinister socket. This saved tree includes the alternate root. A saved root proves calculator representation, not in-game jewel-removal behaviour. If your character already retains this route after removal, another Ruby is unnecessary for that final state.';
+    return alternate.length?'This build saves an alternate class starting point. Confirm the matching Split Personality variant or other access mechanic before copying the route in game.':'This saved tree uses its own class starting area.';
+  }
+  let treePromise,dialog,previousFocus,model,section='tree',zoom=1,center,selected;
+  function parse(xml,catalog,data){
+    const doc=new DOMParser().parseFromString(xml,'application/xml');
+    if(doc.querySelector('parsererror')||!doc.querySelector('PathOfBuilding2'))throw Error('A complete PoB2 build is required.');
+    const build=doc.querySelector('Build'),tree=doc.querySelector('Tree'),spec=tree?.querySelectorAll(':scope > Spec')[Math.max(0,Number(tree.getAttribute('activeSpec')||1)-1)];
+    const ids=(spec?.getAttribute('nodes')||'').split(',').filter(Boolean).map(Number),selection=treeSelection(ids,data,spec?.getAttribute('treeVersion'));
+    const attrs=spec?.querySelector('AttributeOverride'),overrides={};
+    for(const [key,label]of [['strNodes','Strength'],['dexNodes','Dexterity'],['intNodes','Intelligence']])for(const id of (attrs?.getAttribute(key)||'').split(',').filter(Boolean))overrides[id]=label;
+    const skills=doc.querySelector('Skills'),sets=Array.from(skills?.querySelectorAll(':scope > SkillSet')||[]),set=sets.find(s=>s.getAttribute('id')===(skills?.getAttribute('activeSkillSet')||'1'))||(!sets.length?skills:null);
+    const groups=Array.from(set?.querySelectorAll(':scope > Skill')||[]).map((s,i)=>({name:s.getAttribute('label')||'Skill group '+(i+1),enabled:s.getAttribute('enabled')!=='false',slot:s.getAttribute('slot')||'',gems:Array.from(s.querySelectorAll('Gem')).map(g=>{const known=catalog.gems[g.getAttribute('gemId')];return {name:g.getAttribute('nameSpec')||known?.name||'Unknown gem',support:known?.support,level:g.getAttribute('level'),quality:g.getAttribute('quality'),enabled:g.getAttribute('enabled')!=='false'};})}));
+    const items=doc.querySelector('Items'),itemSets=Array.from(items?.querySelectorAll(':scope > ItemSet')||[]),itemSet=itemSets.find(s=>s.getAttribute('id')===(items?.getAttribute('activeItemSet')||'1'))||(!itemSets.length?items:null);
+    const itemMap=Object.fromEntries(Array.from(items?.querySelectorAll(':scope > Item')||[]).map(i=>[i.getAttribute('id'),i.textContent.trim()]));
+    const gear=Array.from(itemSet?.querySelectorAll('Slot')||[]).filter(s=>Number(s.getAttribute('itemId'))>0).map(s=>({slot:s.getAttribute('name'),text:itemMap[s.getAttribute('itemId')]||'Item missing'}));
+    for(const s of spec?.querySelectorAll('Socket')||[])if(Number(s.getAttribute('itemId'))>0)gear.push({slot:'Jewel socket '+s.getAttribute('nodeId'),text:itemMap[s.getAttribute('itemId')]||'Item missing'});
+    return {selection,overrides,groups,gear,notes:doc.querySelector('Notes')?.textContent||'',className:build?.getAttribute('className'),ascendancy:build?.getAttribute('ascendClassName'),level:build?.getAttribute('level'),version:spec?.getAttribute('treeVersion'),setName:set?.getAttribute('title')||'Active skill set'};
+  }
+  function ensureDialog(){
+    if(dialog)return;
+    dialog=document.createElement('dialog');dialog.id='forge-build-review';dialog.setAttribute('aria-labelledby','review-title');
+    document.body.appendChild(dialog);
+    dialog.addEventListener('close',()=>previousFocus?.focus());
+  }
+  function statText(n){return model.overrides[n.id]?['Allocated attribute: +5 '+model.overrides[n.id]]:n.stats.map(plain);}
+  function nodeDetail(n){selected=n.id;const panel=dialog.querySelector('#review-node-detail');panel.innerHTML='<strong>'+esc(n.classes?.length?n.classes.join(' / ')+' starting point':n.name)+'</strong><p>'+esc(n.type==='start'?'Class root; does not spend a normal passive point.':statText(n).join(' · ')||'No additional stat text in the source.')+'</p><small>Node '+n.id+(model.selection.nodes.some(x=>x.id===n.id)?' · Allocated':' · Nearby, unallocated')+'</small>';dialog.querySelectorAll('[data-node]').forEach(e=>e.classList.toggle('is-selected',Number(e.dataset.node)===n.id));drawMap();}
+  function mapNodes(){
+    const asc=section==='ascendancy';return model.selection.nodes.filter(n=>Boolean(n.ascendancy)===asc).sort((a,b)=>({start:0,'ascendancy-start':0,notable:1,keystone:1,socket:2,small:3}[a.type]??3)-({start:0,'ascendancy-start':0,notable:1,keystone:1,socket:2,small:3}[b.type]??3));
+  }
+  function drawMap(reset=false){
+    const chosen=mapNodes(),ids=new Set(chosen.map(n=>n.id));
+    if(!chosen.length){dialog.querySelector('#review-map').innerHTML='<p>No mapped allocation in this section.</p>';return;}
+    if(reset||!center){const xs=chosen.map(n=>n.x),ys=chosen.map(n=>n.y);center={x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2,w:Math.max(1200,Math.max(...xs)-Math.min(...xs)+800),h:Math.max(1000,Math.max(...ys)-Math.min(...ys)+800)};zoom=1;}
+    const nearby=new Set([...ids,...chosen.flatMap(n=>n.adjacent)]),nodes=[...nearby].map(id=>model.data.nodes[id]).filter(n=>n&&Boolean(n.ascendancy)===(section==='ascendancy')),seen=new Set();
+    const w=center.w/zoom,h=center.h/zoom,textSize=Math.max(w/Math.max(300,dialog.querySelector('#review-map').clientWidth),h/480)*13;
+    let svg='<svg role="group" aria-label="'+(section==='ascendancy'?'Ascendancy':'Passive')+' tree map" viewBox="'+[center.x-w/2,center.y-h/2,w,h].join(' ')+'" xmlns="http://www.w3.org/2000/svg">';
+    for(const n of nodes)for(const other of n.adjacent){const end=model.data.nodes[other],key=[n.id,other].sort((a,b)=>a-b).join(':');if(!end||!nearby.has(other)||seen.has(key)||Boolean(end.ascendancy)!==Boolean(n.ascendancy))continue;seen.add(key);svg+='<line x1="'+n.x+'" y1="'+n.y+'" x2="'+end.x+'" y2="'+end.y+'" class="'+(ids.has(n.id)&&ids.has(other)?'allocated':'nearby')+'"/>';}
+    for(const n of nodes){const active=ids.has(n.id),name=n.classes.length?n.classes.join(' / ')+' start':n.name,r=n.type==='start'?95:n.type==='notable'||n.type==='keystone'?62:35;svg+='<g role="button" tabindex="0" data-node="'+n.id+'" aria-label="'+esc(name+(active?', allocated':', unallocated'))+'" class="'+(active?'allocated':'nearby')+(n.id===selected?' is-selected':'')+'"><title>'+esc(name+' — '+statText(n).join('; '))+'</title><circle cx="'+n.x+'" cy="'+n.y+'" r="'+r+'"/>'+(active&&(n.type==='start'||n.id===selected)?'<text style="font-size:'+textSize+'px;stroke-width:'+textSize/5+'px" x="'+(n.x+100)+'" y="'+(n.y-80)+'">'+esc(name)+'</text>':'')+'</g>';}
+    dialog.querySelector('#review-map').innerHTML=svg+'</svg>';
+    dialog.querySelectorAll('#review-map [data-node]').forEach(e=>{e.onclick=()=>nodeDetail(model.data.nodes[e.dataset.node]);e.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();e.click();}};});
+    const svgEl=dialog.querySelector('svg');let drag;
+    svgEl.onpointerdown=e=>{if(e.target.closest('[data-node]'))return;drag={x:e.clientX,y:e.clientY,cx:center.x,cy:center.y};svgEl.setPointerCapture(e.pointerId);};
+    svgEl.onpointermove=e=>{if(!drag)return;const rect=svgEl.getBoundingClientRect(),scale=Math.max(w/rect.width,h/rect.height);center.x=drag.cx-(e.clientX-drag.x)*scale;center.y=drag.cy-(e.clientY-drag.y)*scale;svgEl.setAttribute('viewBox',[center.x-w/2,center.y-h/2,w,h].join(' '));};
+    svgEl.onpointerup=()=>{drag=null;};svgEl.onpointercancel=()=>{drag=null;};
+  }
+  function renderSection(){
+    dialog.querySelectorAll('[data-section]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.section===section)));
+    const body=dialog.querySelector('#review-body');
+    if(section==='skills'){body.innerHTML='<p>'+esc(model.setName)+'. Gem levels and quality below are the saved base values; equipment and Ascendancy bonuses apply during calculation.</p><div class="review-skills">'+model.groups.map(g=>'<article><h3>'+esc(g.name)+(g.enabled?'':' · Disabled')+'</h3>'+(g.slot?'<p>'+esc(g.slot)+'</p>':'')+g.gems.map(g=>'<div class="review-gem '+(g.support?'support':'active')+'"><span>'+esc(g.name)+'</span><small>'+(g.support===true?'Support':g.support===false?'Active skill':'Unidentified gem')+' · Level '+esc(g.level)+' · Quality '+esc(g.quality)+(g.enabled?'':' · Disabled')+'</small></div>').join('')+'</article>').join('')+'</div>';return;}
+    if(section==='gear'){body.innerHTML='<div class="review-skills">'+model.gear.map(g=>'<article><h3>'+esc(g.slot)+'</h3><pre>'+esc(g.text)+'</pre></article>').join('')+'</div>';return;}
+    if(section==='progression'){const plan=model.notes.includes('LEVELING PLAN')?model.notes.split('LEVELING PLAN')[1].split('SPLIT PERSONALITY')[0]:'No leveling plan is saved in this build. Open Build notes for any existing guidance.';body.innerHTML='<pre class="review-notes">'+esc(plan)+'</pre>';return;}
+    if(section==='notes'){body.innerHTML='<pre class="review-notes">'+esc(model.notes||'No saved notes.')+'</pre>';return;}
+    const nodes=mapNodes();body.innerHTML=(section==='tree'?'<p class="review-route">'+esc(startAdvice(model.selection.nodes,model.className))+'</p>':'<p>'+esc(model.ascendancy)+' allocation. Changing the starting area does not grant another Ascendancy.</p>')+(!model.selection.supported?'<p>Visual geometry is unavailable for this tree version. Export the complete code to the matching PoB2 version.</p>':'')+(model.selection.missing.length?'<p>Unmapped node IDs: '+esc(model.selection.missing.join(', '))+'. They are preserved in the saved code.</p>':'')+'<div class="review-map-layout"><div><div class="review-map-tools"><button data-zoom="in" aria-label="Zoom in tree">＋</button><button data-zoom="out" aria-label="Zoom out tree">−</button><button data-zoom="reset">Fit tree</button><span>Gold: allocated · Grey: nearby · Drag to pan</span></div><div id="review-map"></div><div id="review-node-detail" aria-live="polite">Select a node to read its effects.</div></div><aside><label>Find an allocated passive<input id="review-filter" type="search" placeholder="Name, effect or node number"></label><div id="review-node-list">'+nodes.map(n=>'<button data-list-node="'+n.id+'"><strong>'+esc(n.classes.length?n.classes.join(' / ')+' start':n.name)+'</strong><small>'+esc(statText(n).join(' · '))+'</small></button>').join('')+'</div></aside></div><p class="review-source">Tree layout: GGG '+esc(model.data.version)+'. Connections are drawn from the pinned source; see input checks for calculator retention. Item anoints appear under Gear and jewels. <a href="'+esc(model.data.source.url)+'" target="_blank" rel="noopener">Source</a></p>';
+    drawMap(true);
+    body.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{zoom=b.dataset.zoom==='in'?Math.min(8,zoom*1.5):Math.max(.6,zoom/1.5);drawMap(b.dataset.zoom==='reset');});
+    body.querySelectorAll('[data-list-node]').forEach(b=>b.onclick=()=>{const n=model.data.nodes[b.dataset.listNode];center.x=n.x;center.y=n.y;zoom=Math.max(zoom,2);nodeDetail(n);});
+    body.querySelector('#review-filter').oninput=e=>body.querySelectorAll('[data-list-node]').forEach(b=>{b.hidden=!(b.textContent+' '+b.dataset.listNode).toLowerCase().includes(e.target.value.toLowerCase());});
+  }
+  async function open(options){
+    const catalog=await loadPlannerCatalog();
+    if(!treePromise)treePromise=Promise.resolve(catalog.treeView);
+    if(!catalog.treeView)throw Error('Tree map could not be loaded.');
+    const data=await treePromise,parsed=parse(options.xml,catalog,data);ensureDialog();previousFocus=document.activeElement;model={...parsed,...options,data};section='tree';selected=null;
+    const validation=options.validation,counts=Number.isFinite(validation?.passivePoints)?' · '+validation.passivePoints+' normal / '+validation.ascendancyPoints+' Ascendancy points':'';
+    dialog.innerHTML='<header><div><span>BUILD OVERVIEW</span><h2 id="review-title">'+esc(options.name||'Current build')+'</h2><p>Level '+esc(model.level)+' '+esc(model.ascendancy)+esc(counts)+'</p></div><button id="review-close" aria-label="Close build overview">✕</button></header><nav aria-label="Build sections">'+[['tree','Passive tree'],['skills','Skills & supports'],['ascendancy','Ascendancy'],['progression','Leveling plan'],['gear','Gear & jewels'],['notes','Build notes']].map(([id,label])=>'<button data-section="'+id+'">'+label+'</button>').join('')+'</nav><p class="review-validation">'+esc(validation?(validation.valid?'PoB2 input checks passed for this saved candidate.':'Input checks require attention: '+(validation.issues||[]).join(' ')):'This view shows the saved build. Calculate it to check node retention and requirements.')+'</p><main id="review-body"></main>';
+    dialog.querySelector('#review-close').onclick=()=>dialog.close();dialog.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>{section=b.dataset.section;renderSection();});renderSection();if(!dialog.open)dialog.showModal();
+  }
+  async function openCurrent(){try{const exported=await encodePobCode(currentBuild);await open({xml:exported.xml||await decodePobCode(exported.code),name:'Current Optimizer build'});}catch(error){alert(error.message);}}
+  const api={open,openCurrent,parse,treeSelection,startAdvice,esc};if(typeof module==='object')module.exports=api;else root.ForgeBuildReview=api;
+})(typeof window==='object'?window:{});
+
+</script>
 <script src="poe2forge-advisor.js"></script>
 
 <div style="position:fixed;bottom:6px;left:12px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.5px;color:#5a5040;z-index:60;pointer-events:none">This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</div>

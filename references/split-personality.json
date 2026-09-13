@@ -1,22 +1,40 @@
 {
   "record": {
-    "title":"Split Personality Ruby alternate passive starting points",
-    "url":"https://poe2db.tw/Split_Personality",
-    "observedAt":"2026-09-12T03:47:31Z",
-    "game":"Path of Exile 2",
-    "base":"Ruby",
-    "limit":1,
-    "purpose":"Unlocks allocation from the class starting point named by its variant. It does not grant another ascendancy.",
-    "variants":["Mercenary","Ranger","Shadow","Sorceress","Templar","Warrior"],
-    "comparisonRule":"Compare final passive allocations under the same point budget. Include a permanent jewel's cost and occupied socket, or separately record setup and respec costs when a user-confirmed final state no longer uses the jewel. Exact variant and exported tree state must be established."
+    "title": "Split Personality Ruby alternate passive starting points",
+    "url": "https://poe2db.tw/Split_Personality",
+    "observedAt": "2026-09-12T03:47:31Z",
+    "game": "Path of Exile 2",
+    "base": "Ruby",
+    "limit": 1,
+    "purpose": "Unlocks allocation from the class starting point named by its variant. It does not grant another ascendancy.",
+    "variants": [
+      "Mercenary",
+      "Ranger",
+      "Shadow",
+      "Sorceress",
+      "Templar",
+      "Warrior"
+    ],
+    "comparisonRule": "Compare final passive allocations under the same point budget. Include a permanent jewel's cost and occupied socket, or separately record setup and respec costs when a user-confirmed final state no longer uses the jewel. Exact variant and exported tree state must be established.",
+    "startingPointMap": {
+      "variant": "Templar",
+      "rootNodeId": 61525,
+      "sharedClasses": [
+        "Templar",
+        "Druid"
+      ],
+      "treeVersion": "0.5.5",
+      "source": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json",
+      "interpretation": "This variant opens the Druid-side starting location. It does not change the character class or grant Oracle access. If a character already retains its tested final route without the jewel, a second setup jewel is unnecessary."
+    }
   },
   "comparison": {
-    "engine":"Installed PoB2 v0.23.1",
-    "implementation":"Native item data has all six variants. Allocated jewel sockets supply alternate roots; an explicitly allocated foreign class-start node in saved XML is also retained by this engine.",
-    "controls":"Four isolated level-65 Gemling controls with eight ascendancy points: connected Mercenary tree retained; alternate tree with Templar Ruby retained; removal without an explicit alternate root dropped 35 requested nodes; the same allocation with the alternate root explicitly saved retained all 35.",
-    "interpretation":"Input representation changes the result. Preserve the user's imported root nodes and detect any nodes the calculator drops. A synthetic explicit root proves engine representation only, not that an arbitrary disconnected tree is legal in game."
+    "engine": "Installed PoB2 v0.23.1",
+    "implementation": "Native item data has all six variants. Allocated jewel sockets supply alternate roots; an explicitly allocated foreign class-start node in saved XML is also retained by this engine.",
+    "controls": "Four isolated level-65 Gemling controls with eight ascendancy points: connected Mercenary tree retained; alternate tree with Templar Ruby retained; removal without an explicit alternate root dropped 35 requested nodes; the same allocation with the alternate root explicitly saved retained all 35.",
+    "interpretation": "Input representation changes the result. Preserve the user's imported root nodes and detect any nodes the calculator drops. A synthetic explicit root proves engine representation only, not that an arbitrary disconnected tree is legal in game."
   },
-  "limits":[
+  "limits": [
     "This is the PoE2 Ruby, not the PoE1 distance-scaling jewel.",
     "Native controls do not establish a universal live-game procedure for removing this jewel. A user-confirmed in-game case must remain distinct from calculator and published-source evidence.",
     "Tree overrides and ascendancy-specific nodes do not become available solely by reaching another class's starting area.",

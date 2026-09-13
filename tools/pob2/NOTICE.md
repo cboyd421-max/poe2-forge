@@ -1,5 +1,7 @@
 # PoB2 headless definitions
 
+The `treeView` field in `poe2forge-planner-data.json` contains passive names, coordinates, connections and stat descriptions from Grinding Gear Games' official 0.5.5 tree export, commit `bd87e6512c92b868542eddfb1ba4ea8b6dc2da36`. This game data is copyright Grinding Gear Games. Its source URL and SHA-256 match the planner's existing provenance. `tools/build-tree-view.cjs` extracts this geometry without executing upstream code; the interactive review renderer is Forge code. A displayed allocation is not itself proof of in-game legality or complete current-patch calculation support.
+
 `SimpleGraphic.lua` is an unmodified copy of `_SimpleGraphic.def.lua` from Path of Building Community (PoE2), commit `ce566eac45ea8a86477f513c7ee65a1ebe60014e`:
 
 https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/ce566eac45ea8a86477f513c7ee65a1ebe60014e/src/_SimpleGraphic.def.lua
