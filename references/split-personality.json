@@ -15,7 +15,7 @@
       "Templar",
       "Warrior"
     ],
-    "comparisonRule": "Compare final passive allocations under the same point budget. Include a permanent jewel's cost and occupied socket, or separately record setup and respec costs when a user-confirmed final state no longer uses the jewel. Exact variant and exported tree state must be established.",
+    "comparisonRule": "Compare final passive allocations under the same point budget and include Split Personality as permanent equipped gear with an occupied ordinary socket. Keep temporary relocation paths and respec costs separate. An explicitly saved alternate root passing calculator checks does not justify removing the jewel from the final recommendation.",
     "startingPointMap": {
       "variant": "Templar",
       "rootNodeId": 61525,
@@ -25,18 +25,19 @@
       ],
       "treeVersion": "0.5.5",
       "source": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/data.json",
-      "interpretation": "This variant opens the Druid-side starting location. It does not change the character class or grant Oracle access. If a character already retains its tested final route without the jewel, a second setup jewel is unnecessary."
+      "interpretation": "This variant opens the Druid-side starting location. It does not change the character class or grant Oracle access. Relocating the existing jewel between ordinary sockets during setup does not mean removing it from the finished build."
     }
   },
   "comparison": {
     "engine": "Installed PoB2 v0.23.1",
     "implementation": "Native item data has all six variants. Allocated jewel sockets supply alternate roots; an explicitly allocated foreign class-start node in saved XML is also retained by this engine.",
     "controls": "Four isolated level-65 Gemling controls with eight ascendancy points: connected Mercenary tree retained; alternate tree with Templar Ruby retained; removal without an explicit alternate root dropped 35 requested nodes; the same allocation with the alternate root explicitly saved retained all 35.",
-    "interpretation": "Input representation changes the result. Preserve the user's imported root nodes and detect any nodes the calculator drops. A synthetic explicit root proves engine representation only, not that an arbitrary disconnected tree is legal in game."
+    "interpretation": "Input representation changes the result. Preserve the user's imported root nodes and detect any nodes the calculator drops. A synthetic explicit root proves engine representation only, not that an arbitrary disconnected tree is legal in game.",
+    "procedureCorrection": "The earlier user report of complete removal was corrected on 2026-09-12: the procedure relocates the same Split Personality from a temporary ordinary socket to a final ordinary socket, and the jewel remains equipped. This is user-reported setup evidence, separate from the published item/tree sources and native controls."
   },
   "limits": [
     "This is the PoE2 Ruby, not the PoE1 distance-scaling jewel.",
-    "Native controls do not establish a universal live-game procedure for removing this jewel. A user-confirmed in-game case must remain distinct from calculator and published-source evidence.",
+    "Native controls do not establish a live-game procedure for entirely removing this jewel. The corrected recommendation retains it; temporary relocation evidence remains distinct from calculator and published-source evidence.",
     "Tree overrides and ascendancy-specific nodes do not become available solely by reaching another class's starting area.",
     "No current price, complete-build DPS improvement or optimal tree is established by the connectivity controls."
   ]
