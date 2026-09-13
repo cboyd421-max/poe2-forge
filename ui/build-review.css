@@ -1,0 +1,82 @@
+#forge-build-review{width:calc(100vw - 28px);max-width:none;height:calc(100dvh - 28px);max-height:none;padding:0;margin:auto;border:1px solid #615338;border-radius:8px;background:#131516;color:#ded9ce;box-shadow:0 28px 120px #000d;overflow:hidden;font:14px/1.5 Arial,sans-serif}
+#forge-build-review[open]{display:flex;flex-direction:column}
+#forge-build-review::backdrop{background:#020304e8;backdrop-filter:blur(7px)}
+#forge-build-review header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 26px 12px;background:linear-gradient(110deg,#25221b,#16191b 55%);flex-shrink:0}
+#forge-build-review header span{font-size:10px;letter-spacing:2.4px;color:#b6a070}
+#forge-build-review h2{margin:3px 0;color:#eddbb5;font:500 26px/1.3 Georgia,serif}
+#forge-build-review header p{margin:4px 0 0;color:#b3b3ac;font-size:12px}
+#forge-build-review button{font:inherit;cursor:pointer;color:#d8d3c7;background:#242726;border:1px solid #4d493d;border-radius:4px;padding:8px 12px}
+#forge-build-review button:hover{color:#fff0c9;background:#343129;border-color:#ac9160}
+#forge-build-review button:focus-visible{outline:2px solid #e2c186;outline-offset:3px}
+#forge-build-review #review-close{font-size:20px;width:38px;height:38px;padding:0;color:#aca796;background:transparent}
+#forge-build-review nav{display:flex;gap:22px;padding:0 26px;background:#16191b;flex-shrink:0;border-bottom:1px solid #474033}
+#forge-build-review nav button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:11px 0;color:#999e9d;font-size:13px}
+#forge-build-review nav button[aria-pressed=true]{color:#eed09a;border-bottom-color:#d6ae69}
+#forge-build-review .review-validation{margin:0;padding:6px 26px;color:#9cb9a7;background:#19221d;flex-shrink:0;font-size:11px;letter-spacing:.15px}
+#review-body{padding:24px;overflow:auto;flex:1;min-height:0}
+#review-body.is-tree-section{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.review-tree-workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;flex:1;min-height:0}
+.tree-stage{position:relative;min-width:0;min-height:0;background:#0c0e0f;overflow:hidden}
+.tree-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+.tree-canvas.is-dragging{cursor:grabbing}
+.tree-canvas:focus-visible{box-shadow:inset 0 0 0 2px #baa373}
+.tree-toolbar{position:absolute;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
+.tree-toolbar>div:first-child{background:#121413d9;padding:9px 13px;border-left:2px solid #b79c63;box-shadow:0 5px 20px #0006}
+.tree-eyebrow{display:block;color:#92826a;font-size:9px;letter-spacing:2px}
+.tree-toolbar strong{font:400 17px Georgia,serif;color:#e4d5b4}
+.tree-tools{display:flex;align-items:center;gap:3px;background:#161a19ed;border:1px solid #56503e;border-radius:5px;padding:4px;pointer-events:auto;box-shadow:0 5px 20px #0007}
+#forge-build-review .tree-tools button{background:transparent;border:0;padding:5px 9px;font-size:12px;white-space:nowrap}
+#forge-build-review .tree-tools button[data-view=in],#forge-build-review .tree-tools button[data-view=out]{font-size:20px;padding:0 7px}
+.tree-tool-separator{height:20px;border-left:1px solid #4c4737;margin:0 4px}
+.tree-zoom{font-size:11px;min-width:34px;text-align:center;font-variant-numeric:tabular-nums;color:#bcad8e}
+.tree-minimap{position:absolute;bottom:22px;left:20px;width:180px;height:115px;border:1px solid #706448;border-radius:4px;box-shadow:0 4px 24px #0008;cursor:crosshair}
+.tree-map-caption{position:absolute;bottom:20px;right:20px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:370px;color:#b9b2a2;font-size:10px;background:#101312de;padding:8px 10px;border-radius:3px;pointer-events:none}
+.tree-map-caption>span:last-child{flex-basis:100%;text-align:right;color:#8d948f;font-size:10px}
+.tree-key{width:6px;height:6px;display:inline-block;background:#e3ba6c;border:1px solid #ffdead;border-radius:50%;margin-left:7px}
+.tree-key.unallocated{background:#514a3c;border-color:#807257}
+.tree-inspector{background:linear-gradient(#202421,#141817);border-left:1px solid #514939;padding:18px 16px 10px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:-10px 0 30px #0003}
+.tree-search-label{font-size:10px;letter-spacing:1.2px;color:#b2a385;text-transform:uppercase}
+#forge-build-review .tree-search{box-sizing:border-box;display:block;width:100%;margin:8px 0 10px;padding:11px 12px;border:1px solid #5e5949;border-radius:4px;background:#101513;color:#ede5cf;font:13px Arial,sans-serif;outline:none}
+#forge-build-review .tree-search:focus{border-color:#bfab77;box-shadow:0 0 0 2px #c9a96716}
+.tree-filter{display:flex;align-items:center;gap:7px;font-size:11px;color:#a8afa6;margin-bottom:16px}
+.tree-filter input{accent-color:#c5a265;margin:0}
+.tree-filter>span{margin-left:auto;color:#dec695;font-size:12px}
+.tree-detail{border-top:1px solid #57503e;border-bottom:1px solid #464434;padding:17px 0 14px;margin-bottom:16px;min-height:150px}
+.tree-detail-title{display:flex;gap:12px;align-items:center}
+.tree-detail-title>img{width:57px;height:57px;object-fit:contain;border:1px solid #8b7548;box-shadow:0 0 20px #c3a46918;background:#0c0f0d;border-radius:50%}
+.tree-detail-title h3{font:400 21px/1.2 Georgia,serif;color:#ead6a8;margin:3px 0 6px}
+.tree-detail-title div>span{text-transform:uppercase;font-size:9px;letter-spacing:1.5px;color:#a89570}
+.tree-detail-title small{color:#9b9b90;font-size:10px}
+.tree-detail-title small.is-allocated{color:#d7bd7e}
+.tree-root-emblem{font:40px Georgia,serif;color:#cdb57b}
+.tree-stat-lines{color:#a8bfe5;font-size:13px;line-height:1.6;margin-top:14px}
+.tree-stat-lines p{margin:7px 0}
+.tree-small{font-size:10px;color:#8d9890;line-height:1.6;margin:10px 0 0}
+.tree-result-heading{font-size:9px;letter-spacing:1.7px;color:#9d9279;padding-bottom:9px;flex-shrink:0}
+.tree-results{overflow:auto;min-height:80px;flex:1;padding-right:4px;scrollbar-width:thin;scrollbar-color:#695c41 #141917}
+#forge-build-review .tree-results button{display:flex;align-items:center;gap:9px;box-sizing:border-box;width:100%;margin:0 0 5px;padding:8px;background:#1e2521;border:1px solid transparent;border-radius:3px;text-align:left;font-size:12px}
+#forge-build-review .tree-results button.is-selected{background:#363126;border-color:#9b8252}
+.tree-results button>img{width:32px;height:32px;object-fit:contain;border-radius:50%;flex-shrink:0}
+.tree-results button>span{min-width:0}
+.tree-results button small{display:block;color:#8c998f;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.tree-results i{font-style:normal;color:#c4a66d;font-size:8px;margin-left:auto}
+.tree-route-details{flex-shrink:0;margin-top:12px;padding-top:10px;border-top:1px solid #3e4439;font-size:11px;color:#99a597;max-height:160px;overflow:auto}
+.tree-route-details summary{cursor:pointer;color:#baa779}
+.tree-route-details p{font-size:11px;line-height:1.65}
+.tree-tooltip{position:absolute;z-index:4;pointer-events:none;max-width:310px;box-sizing:border-box;padding:14px 17px;background:linear-gradient(#2b291fed,#101411f5);border:1px solid #baa06a;box-shadow:0 10px 30px #000a;border-radius:3px;font-size:13px;line-height:1.55}
+.tree-tooltip strong{display:block;color:#efd39b;font:20px Georgia,serif;border-bottom:1px solid #716145;padding-bottom:8px;margin-bottom:6px}
+.tree-tooltip>span{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#a29a81}
+.tree-tooltip p{color:#a9c5ee;margin:8px 0}
+.tree-tooltip small{color:#bdb591;font-size:10px}
+.tree-art-status{position:absolute;top:80px;left:20px;color:#d7b78b;font-size:11px}
+.review-unmapped{padding:14px 24px;color:#e0bc81;background:#2b2115}
+.review-skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.review-skills article{background:#1c2220;border:1px solid #464a3e;border-radius:6px;padding:20px}
+.review-skills h3{margin:0 0 14px;color:#dec390;font:21px Georgia,serif}
+.review-gem{padding:10px 12px;margin:7px 0;border-left:3px solid #9db7cf;background:#24312f}
+.review-gem.support{border-left-color:#aa96bb;background:#272a2d}
+.review-gem small{display:block;color:#99a9a7;font-size:11px}
+.review-skills pre,.review-notes{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 Arial,sans-serif;color:#bac8c1}
+#forge-build-review a{color:#cdb37f}
+@media(max-width:1000px){.review-tree-workspace{grid-template-columns:minmax(0,1fr) 270px}.tree-toolbar{left:12px;right:12px;align-items:flex-start}.tree-toolbar>div:first-child{display:none}.tree-tools{margin-left:auto}.tree-map-caption{max-width:200px}.tree-detail-title h3{font-size:18px}.tree-results button small{max-width:150px}.tree-minimap{width:130px;height:84px}}
+@media(max-width:700px){#forge-build-review{width:100vw;height:100dvh;border:0;border-radius:0}#forge-build-review header{padding:12px 16px 8px}#forge-build-review h2{font-size:20px}#forge-build-review nav{gap:18px;padding:0 16px;overflow-x:auto}#forge-build-review nav button{font-size:11px;white-space:nowrap}.review-tree-workspace{grid-template-columns:1fr;grid-template-rows:minmax(320px,1fr) 260px}.tree-inspector{border-left:0;border-top:1px solid #61563e;display:block;overflow:auto;padding:12px 16px}.tree-detail{min-height:0}.tree-results{max-height:220px}.tree-route-details{max-height:none}.tree-minimap{left:12px;bottom:12px;width:105px;height:67px}.tree-map-caption{right:12px;bottom:12px;font-size:9px}.tree-map-caption>span:last-child{display:none}.tree-detail-title h3{font-size:20px}#review-body:not(.is-tree-section){padding:16px}}

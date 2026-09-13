@@ -6,7 +6,9 @@ The `treeView` field in `poe2forge-planner-data.json` contains passive names, co
 
 https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/ce566eac45ea8a86477f513c7ee65a1ebe60014e/src/_SimpleGraphic.def.lua
 
-The bootstrap follows that revision's official `HeadlessWrapper.lua`. Forge supplies a private temporary user path, disables updates/network/process hooks and file writes, and uses a fresh process for each calculation. The installed PoB2 engine and game data are used without modification or redistribution.
+The bootstrap follows that revision's official `HeadlessWrapper.lua`. Forge supplies a private temporary user path, disables updates/network/process hooks and file writes, and uses a fresh process for each calculation. The installed PoB2 calculation engine is used without modification or redistribution. Selected game-data and artwork extracts distributed by Forge are documented here.
+
+`icons/tree-*.webp` contains GGG passive-tree artwork decoded from the installed PoB2 `TreeData/0_5` texture arrays: passive icons, allocated/unallocated frames, jewels, decorative mastery graphics and class/Ascendancy backgrounds. Game artwork is copyright Grinding Gear Games. PoB2's texture-coordinate and frame-name mappings identify the correct image layers; `treeView.art.source` records source hashes and each sprite records its output hash. `tools/build-tree-art.cjs` and `tools/convert-tree-texture.py` perform the format conversion. Forge's canvas renderer and interactions are original code. This asset extraction does not redistribute or execute the PoB2 calculation engine.
 
 `optimize.lua` is Forge's bounded search implementation. It reads the installed normal affix pool and uses PoB2's `Item:Craft()` and `calcs.getMiscCalculator()` interfaces for item construction, requirement data and actual build calculations. The installed game data remains attributed to Grinding Gear Games; the search does not redistribute that catalog or fetch trade listings.
 

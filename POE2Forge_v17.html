@@ -6647,17 +6647,264 @@ init();
 <script src="poe2forge-workshop.js"></script>
 <script src="poe2forge-advisor-core.js"></script>
 <style id="forge-build-review-style">
-#forge-build-review{width:min(1380px,96vw);max-width:96vw;height:92vh;max-height:92vh;padding:0;border:1px solid #695334;border-radius:14px;background:#11161d;color:#e7e9ed;box-shadow:0 30px 120px #000b;overflow:auto;font:14px/1.55 Arial,sans-serif}
-#forge-build-review::backdrop{background:#03070dcc}
-#forge-build-review header{display:flex;justify-content:space-between;gap:20px;padding:22px 28px 12px;background:#171e27}
-#forge-build-review header span{font-size:11px;letter-spacing:2px;color:#d0af6c}#forge-build-review h2{margin:4px 0;font-size:25px;color:#f3e5c4}#forge-build-review p{margin:8px 0}
-#forge-build-review button{font:inherit;cursor:pointer;color:#e6e9ed;background:#222c39;border:1px solid #475568;border-radius:6px;padding:9px 13px}#forge-build-review button:hover,#forge-build-review button:focus-visible{border-color:#d9b267;outline:2px solid #d9b267;outline-offset:2px}
-#forge-build-review #review-close{align-self:flex-start}#forge-build-review nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 28px;background:#171e27;position:sticky;top:0;z-index:2;border-bottom:1px solid #3c4553}
-#forge-build-review nav button[aria-pressed=true]{background:#d4ae65;color:#161b24;border-color:#d4ae65}#forge-build-review .review-validation{margin:0;padding:8px 28px;color:#9bd4ba;background:#15251f}#review-body{padding:16px 28px 26px}
-.review-route{padding:12px 16px;background:#202b36;border-left:3px solid #d4ae65}.review-map-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:20px;margin-top:18px}.review-map-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.review-map-tools span,.review-source{color:#a7b1c0;font-size:12px}#review-map{margin-top:10px;background:radial-gradient(ellipse at center,#1a2530,#0b1017);border:1px solid #394657;border-radius:10px;overflow:hidden}#review-map svg{display:block;width:100%;height:480px;touch-action:none;cursor:grab}#review-map line{stroke-width:4;vector-effect:non-scaling-stroke}#review-map line.allocated{stroke:#ba914e}#review-map line.nearby{stroke:#2f3f51;stroke-width:2}#review-map g.allocated circle{fill:#f1c77a;stroke:#fff0cb;stroke-width:2;vector-effect:non-scaling-stroke}#review-map g.nearby circle{fill:#263647;stroke:#5c728b;stroke-width:1;vector-effect:non-scaling-stroke}#review-map text{font:105px Arial;fill:#f4e3be;paint-order:stroke;stroke:#111923;stroke-width:22;pointer-events:none}#review-map g{cursor:pointer}#review-map g.is-selected circle,#review-map g:focus circle{stroke:#71e4d1;stroke-width:5}#review-node-detail{min-height:80px;padding:14px;background:#1c2631;border-radius:0 0 8px 8px}#review-node-detail small{color:#a3b1c3}#forge-build-review input{box-sizing:border-box;width:100%;margin:6px 0 10px;padding:10px;color:#e6e9ed;background:#10171f;border:1px solid #526174;border-radius:6px}#review-node-list{max-height:535px;overflow:auto;display:grid;gap:7px}#review-node-list button{text-align:left}#review-node-list small{display:block;color:#aebbcc;font-size:12px}#review-node-list [hidden]{display:none}.review-skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:16px}.review-skills article{background:#1b242f;border:1px solid #384758;border-radius:10px;padding:18px}.review-skills h3{margin:0 0 12px;color:#e6c48c;font-size:17px}.review-gem{padding:9px 12px;margin:6px 0;border-left:3px solid #a9c8e4;background:#253243}.review-gem.support{border-left-color:#ad9fc9;background:#222b37}.review-gem small{display:block;color:#adbdcd;font-size:12px}.review-skills pre,.review-notes{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 Arial,sans-serif;color:#c4d0df}#forge-build-review a{color:#9bcfff}
-@media(max-width:850px){.review-map-layout{grid-template-columns:1fr}#review-map svg{height:390px}#review-node-list{max-height:260px}#review-body{padding:14px}#forge-build-review header,#forge-build-review nav{padding:14px}#forge-build-review h2{font-size:20px}}
-
+#forge-build-review{width:calc(100vw - 28px);max-width:none;height:calc(100dvh - 28px);max-height:none;padding:0;margin:auto;border:1px solid #615338;border-radius:8px;background:#131516;color:#ded9ce;box-shadow:0 28px 120px #000d;overflow:hidden;font:14px/1.5 Arial,sans-serif}
+#forge-build-review[open]{display:flex;flex-direction:column}
+#forge-build-review::backdrop{background:#020304e8;backdrop-filter:blur(7px)}
+#forge-build-review header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 26px 12px;background:linear-gradient(110deg,#25221b,#16191b 55%);flex-shrink:0}
+#forge-build-review header span{font-size:10px;letter-spacing:2.4px;color:#b6a070}
+#forge-build-review h2{margin:3px 0;color:#eddbb5;font:500 26px/1.3 Georgia,serif}
+#forge-build-review header p{margin:4px 0 0;color:#b3b3ac;font-size:12px}
+#forge-build-review button{font:inherit;cursor:pointer;color:#d8d3c7;background:#242726;border:1px solid #4d493d;border-radius:4px;padding:8px 12px}
+#forge-build-review button:hover{color:#fff0c9;background:#343129;border-color:#ac9160}
+#forge-build-review button:focus-visible{outline:2px solid #e2c186;outline-offset:3px}
+#forge-build-review #review-close{font-size:20px;width:38px;height:38px;padding:0;color:#aca796;background:transparent}
+#forge-build-review nav{display:flex;gap:22px;padding:0 26px;background:#16191b;flex-shrink:0;border-bottom:1px solid #474033}
+#forge-build-review nav button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:11px 0;color:#999e9d;font-size:13px}
+#forge-build-review nav button[aria-pressed=true]{color:#eed09a;border-bottom-color:#d6ae69}
+#forge-build-review .review-validation{margin:0;padding:6px 26px;color:#9cb9a7;background:#19221d;flex-shrink:0;font-size:11px;letter-spacing:.15px}
+#review-body{padding:24px;overflow:auto;flex:1;min-height:0}
+#review-body.is-tree-section{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.review-tree-workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;flex:1;min-height:0}
+.tree-stage{position:relative;min-width:0;min-height:0;background:#0c0e0f;overflow:hidden}
+.tree-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+.tree-canvas.is-dragging{cursor:grabbing}
+.tree-canvas:focus-visible{box-shadow:inset 0 0 0 2px #baa373}
+.tree-toolbar{position:absolute;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
+.tree-toolbar>div:first-child{background:#121413d9;padding:9px 13px;border-left:2px solid #b79c63;box-shadow:0 5px 20px #0006}
+.tree-eyebrow{display:block;color:#92826a;font-size:9px;letter-spacing:2px}
+.tree-toolbar strong{font:400 17px Georgia,serif;color:#e4d5b4}
+.tree-tools{display:flex;align-items:center;gap:3px;background:#161a19ed;border:1px solid #56503e;border-radius:5px;padding:4px;pointer-events:auto;box-shadow:0 5px 20px #0007}
+#forge-build-review .tree-tools button{background:transparent;border:0;padding:5px 9px;font-size:12px;white-space:nowrap}
+#forge-build-review .tree-tools button[data-view=in],#forge-build-review .tree-tools button[data-view=out]{font-size:20px;padding:0 7px}
+.tree-tool-separator{height:20px;border-left:1px solid #4c4737;margin:0 4px}
+.tree-zoom{font-size:11px;min-width:34px;text-align:center;font-variant-numeric:tabular-nums;color:#bcad8e}
+.tree-minimap{position:absolute;bottom:22px;left:20px;width:180px;height:115px;border:1px solid #706448;border-radius:4px;box-shadow:0 4px 24px #0008;cursor:crosshair}
+.tree-map-caption{position:absolute;bottom:20px;right:20px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:370px;color:#b9b2a2;font-size:10px;background:#101312de;padding:8px 10px;border-radius:3px;pointer-events:none}
+.tree-map-caption>span:last-child{flex-basis:100%;text-align:right;color:#8d948f;font-size:10px}
+.tree-key{width:6px;height:6px;display:inline-block;background:#e3ba6c;border:1px solid #ffdead;border-radius:50%;margin-left:7px}
+.tree-key.unallocated{background:#514a3c;border-color:#807257}
+.tree-inspector{background:linear-gradient(#202421,#141817);border-left:1px solid #514939;padding:18px 16px 10px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:-10px 0 30px #0003}
+.tree-search-label{font-size:10px;letter-spacing:1.2px;color:#b2a385;text-transform:uppercase}
+#forge-build-review .tree-search{box-sizing:border-box;display:block;width:100%;margin:8px 0 10px;padding:11px 12px;border:1px solid #5e5949;border-radius:4px;background:#101513;color:#ede5cf;font:13px Arial,sans-serif;outline:none}
+#forge-build-review .tree-search:focus{border-color:#bfab77;box-shadow:0 0 0 2px #c9a96716}
+.tree-filter{display:flex;align-items:center;gap:7px;font-size:11px;color:#a8afa6;margin-bottom:16px}
+.tree-filter input{accent-color:#c5a265;margin:0}
+.tree-filter>span{margin-left:auto;color:#dec695;font-size:12px}
+.tree-detail{border-top:1px solid #57503e;border-bottom:1px solid #464434;padding:17px 0 14px;margin-bottom:16px;min-height:150px}
+.tree-detail-title{display:flex;gap:12px;align-items:center}
+.tree-detail-title>img{width:57px;height:57px;object-fit:contain;border:1px solid #8b7548;box-shadow:0 0 20px #c3a46918;background:#0c0f0d;border-radius:50%}
+.tree-detail-title h3{font:400 21px/1.2 Georgia,serif;color:#ead6a8;margin:3px 0 6px}
+.tree-detail-title div>span{text-transform:uppercase;font-size:9px;letter-spacing:1.5px;color:#a89570}
+.tree-detail-title small{color:#9b9b90;font-size:10px}
+.tree-detail-title small.is-allocated{color:#d7bd7e}
+.tree-root-emblem{font:40px Georgia,serif;color:#cdb57b}
+.tree-stat-lines{color:#a8bfe5;font-size:13px;line-height:1.6;margin-top:14px}
+.tree-stat-lines p{margin:7px 0}
+.tree-small{font-size:10px;color:#8d9890;line-height:1.6;margin:10px 0 0}
+.tree-result-heading{font-size:9px;letter-spacing:1.7px;color:#9d9279;padding-bottom:9px;flex-shrink:0}
+.tree-results{overflow:auto;min-height:80px;flex:1;padding-right:4px;scrollbar-width:thin;scrollbar-color:#695c41 #141917}
+#forge-build-review .tree-results button{display:flex;align-items:center;gap:9px;box-sizing:border-box;width:100%;margin:0 0 5px;padding:8px;background:#1e2521;border:1px solid transparent;border-radius:3px;text-align:left;font-size:12px}
+#forge-build-review .tree-results button.is-selected{background:#363126;border-color:#9b8252}
+.tree-results button>img{width:32px;height:32px;object-fit:contain;border-radius:50%;flex-shrink:0}
+.tree-results button>span{min-width:0}
+.tree-results button small{display:block;color:#8c998f;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.tree-results i{font-style:normal;color:#c4a66d;font-size:8px;margin-left:auto}
+.tree-route-details{flex-shrink:0;margin-top:12px;padding-top:10px;border-top:1px solid #3e4439;font-size:11px;color:#99a597;max-height:160px;overflow:auto}
+.tree-route-details summary{cursor:pointer;color:#baa779}
+.tree-route-details p{font-size:11px;line-height:1.65}
+.tree-tooltip{position:absolute;z-index:4;pointer-events:none;max-width:310px;box-sizing:border-box;padding:14px 17px;background:linear-gradient(#2b291fed,#101411f5);border:1px solid #baa06a;box-shadow:0 10px 30px #000a;border-radius:3px;font-size:13px;line-height:1.55}
+.tree-tooltip strong{display:block;color:#efd39b;font:20px Georgia,serif;border-bottom:1px solid #716145;padding-bottom:8px;margin-bottom:6px}
+.tree-tooltip>span{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#a29a81}
+.tree-tooltip p{color:#a9c5ee;margin:8px 0}
+.tree-tooltip small{color:#bdb591;font-size:10px}
+.tree-art-status{position:absolute;top:80px;left:20px;color:#d7b78b;font-size:11px}
+.review-unmapped{padding:14px 24px;color:#e0bc81;background:#2b2115}
+.review-skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.review-skills article{background:#1c2220;border:1px solid #464a3e;border-radius:6px;padding:20px}
+.review-skills h3{margin:0 0 14px;color:#dec390;font:21px Georgia,serif}
+.review-gem{padding:10px 12px;margin:7px 0;border-left:3px solid #9db7cf;background:#24312f}
+.review-gem.support{border-left-color:#aa96bb;background:#272a2d}
+.review-gem small{display:block;color:#99a9a7;font-size:11px}
+.review-skills pre,.review-notes{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 Arial,sans-serif;color:#bac8c1}
+#forge-build-review a{color:#cdb37f}
+@media(max-width:1000px){.review-tree-workspace{grid-template-columns:minmax(0,1fr) 270px}.tree-toolbar{left:12px;right:12px;align-items:flex-start}.tree-toolbar>div:first-child{display:none}.tree-tools{margin-left:auto}.tree-map-caption{max-width:200px}.tree-detail-title h3{font-size:18px}.tree-results button small{max-width:150px}.tree-minimap{width:130px;height:84px}}
+@media(max-width:700px){#forge-build-review{width:100vw;height:100dvh;border:0;border-radius:0}#forge-build-review header{padding:12px 16px 8px}#forge-build-review h2{font-size:20px}#forge-build-review nav{gap:18px;padding:0 16px;overflow-x:auto}#forge-build-review nav button{font-size:11px;white-space:nowrap}.review-tree-workspace{grid-template-columns:1fr;grid-template-rows:minmax(320px,1fr) 260px}.tree-inspector{border-left:0;border-top:1px solid #61563e;display:block;overflow:auto;padding:12px 16px}.tree-detail{min-height:0}.tree-results{max-height:220px}.tree-route-details{max-height:none}.tree-minimap{left:12px;bottom:12px;width:105px;height:67px}.tree-map-caption{right:12px;bottom:12px;font-size:9px}.tree-map-caption>span:last-child{display:none}.tree-detail-title h3{font-size:20px}#review-body:not(.is-tree-section){padding:16px}}
 </style>
+<script id="forge-passive-tree-script">
+/* GGG/PoB artwork, Forge interaction code. This viewer never edits allocations. */
+(function (root) {
+  'use strict';
+  const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
+  const escapeText = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function zoomAt(camera, factor, pointer, size) {
+    const scale = clamp(camera.scale * factor, .012, 1.35);
+    return {scale, x: camera.x + (pointer.x - size.width / 2) * (1 / camera.scale - 1 / scale), y: camera.y + (pointer.y - size.height / 2) * (1 / camera.scale - 1 / scale)};
+  }
+  function connectionPath(id, allocated, nodes) {
+    if (allocated.has(id)) return [];
+    const queue = [id], parent = new Map([[id, null]]);
+    for (let i = 0; i < queue.length; i++) {
+      const current = queue[i];
+      if (allocated.has(current)) {
+        const path = []; for (let n = current; n !== null; n = parent.get(n)) path.push(n);
+        return path;
+      }
+      for (const adjacent of nodes[current]?.adjacent || []) {
+        if (!nodes[adjacent] || nodes[adjacent].decoration || parent.has(adjacent)) continue;
+        parent.set(adjacent, current); queue.push(adjacent);
+      }
+    }
+    return [];
+  }
+  class TreeCanvas {
+    constructor(host, options) {
+      this.host = host; this.options = options; this.data = options.data;
+      this.nodes = Object.fromEntries(Object.values(this.data.nodes).filter(n => options.ascendancy ? n.ascendancy === options.ascendancyId : !n.ascendancy).map(n => [n.id, n]));
+      this.allocated = new Set(options.chosen.map(n => n.id));
+      this.edges = (this.data.edges || []).filter(e => this.nodes[e.from] && this.nodes[e.to]);
+      this.images = new Map(); this.camera = {x:0,y:0,scale:.25}; this.hover = null; this.selected = null; this.path = new Set(); this.query = ''; this.allocatedOnly = true; this.pointers = new Map();
+      this.host.innerHTML = '<div class="tree-stage"><canvas class="tree-canvas" tabindex="0" role="img" aria-label="Interactive passive tree. Scroll to zoom, drag to pan, arrow keys to move. Search and inspect nodes in the adjacent panel."></canvas><div class="tree-toolbar"><div><span class="tree-eyebrow">'+(options.ascendancy?'ASCENDANCY':'PASSIVE TREE')+'</span><strong>'+escapeText(options.ascendancy || 'Your allocated route')+'</strong></div><div class="tree-tools"><button data-view="build" title="Fit the allocated build (Home)">Fit build</button><button data-view="all">Whole tree</button><span class="tree-tool-separator"></span><button data-view="out" aria-label="Zoom out tree">−</button><output class="tree-zoom">25%</output><button data-view="in" aria-label="Zoom in tree">+</button></div></div><div class="tree-tooltip" hidden></div><canvas class="tree-minimap" width="180" height="115" aria-label="Tree navigation overview" title="Click to navigate the tree"></canvas><div class="tree-map-caption"><span class="tree-key"></span>Allocated <span class="tree-key unallocated"></span>Unallocated<span>Scroll to zoom · Drag to pan · Click to inspect</span></div><div class="tree-art-status" role="status"></div></div><aside class="tree-inspector"><label class="tree-search-label">Find a passive<input type="search" class="tree-search" placeholder="Name, effect or node number" autocomplete="off"></label><label class="tree-filter"><input type="checkbox" checked>Allocated only <span>'+options.chosen.filter(n=>n.type!=="start"&&n.type!=="ascendancy-start").length+' points</span></label><div class="tree-detail" aria-live="polite"></div><div class="tree-result-heading">ALLOCATED PASSIVES</div><div class="tree-results"></div><details class="tree-route-details"><summary>Starting point &amp; tree source</summary><p>'+escapeText(options.advice)+'</p><p>GGG '+escapeText(this.data.version)+' tree geometry. Original artwork from PoB2. Path previews show connections; they do not allocate points or establish access requirements.</p></details></aside>';
+      this.canvas = host.querySelector('.tree-canvas'); this.ctx = this.canvas.getContext('2d'); this.stage = host.querySelector('.tree-stage'); this.tooltip = host.querySelector('.tree-tooltip'); this.mini = host.querySelector('.tree-minimap');
+      this.search = host.querySelector('.tree-search'); this.search.oninput = () => {this.query = this.search.value.toLowerCase().trim(); this.renderResults(); this.requestDraw();};
+      host.querySelector('.tree-filter input').onchange = e => {this.allocatedOnly = e.target.checked; this.renderResults(); this.requestDraw();};
+      host.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {if (b.dataset.view === 'build' || b.dataset.view === 'all') this.fit(b.dataset.view === 'all'); else this.zoom(b.dataset.view === 'in' ? 1.4 : 1 / 1.4);});
+      this.bindPointers(); this.renderResults();
+      this.observer = new ResizeObserver(() => this.resize()); this.observer.observe(this.stage);
+      this.resize();
+      const focus = options.chosen.find(n => n.type === 'notable') || options.chosen[0];
+      if (focus) {this.camera = {x:focus.x,y:focus.y,scale:options.ascendancy ? .38 : .27}; this.select(focus, false);}
+      else this.fit(true);
+      this.requestDraw();
+    }
+    destroy() {this.destroyed = true; this.observer?.disconnect(); this.images.clear(); this.pointers.clear();}
+    size() {return {width:this.width || 1,height:this.height || 1};}
+    resize() {
+      const rect = this.stage.getBoundingClientRect(); if (!rect.width || !rect.height) return;
+      this.width = rect.width; this.height = rect.height; this.dpr = Math.min(devicePixelRatio || 1, 2);
+      this.canvas.width = Math.round(rect.width * this.dpr); this.canvas.height = Math.round(rect.height * this.dpr); this.requestDraw();
+    }
+    screen(n) {return {x:(n.x-this.camera.x)*this.camera.scale+this.width/2,y:(n.y-this.camera.y)*this.camera.scale+this.height/2};}
+    world(p) {return {x:(p.x-this.width/2)/this.camera.scale+this.camera.x,y:(p.y-this.height/2)/this.camera.scale+this.camera.y};}
+    point(e) {const rect=this.canvas.getBoundingClientRect();return {x:e.clientX-rect.left,y:e.clientY-rect.top};}
+    zoom(factor, pointer={x:this.width/2,y:this.height/2}) {this.camera=zoomAt(this.camera,factor,pointer,this.size());this.hideTooltip();this.requestDraw();}
+    fit(all=false) {
+      const nodes = all ? Object.values(this.nodes) : this.options.chosen; if (!nodes.length) return;
+      const x=nodes.map(n=>n.x),y=nodes.map(n=>n.y),left=Math.min(...x),right=Math.max(...x),top=Math.min(...y),bottom=Math.max(...y);
+      this.camera={x:(left+right)/2,y:(top+bottom)/2,scale:clamp(Math.min((this.width-180)/(right-left+450),(this.height-160)/(bottom-top+450)),.012,.65)};this.hideTooltip();this.requestDraw();
+    }
+    bindPointers() {
+      this.canvas.addEventListener('wheel',e=>{e.preventDefault();this.zoom(Math.exp(-clamp(e.deltaY,-150,150)*.0025),this.point(e));},{passive:false});
+      this.canvas.onpointerdown=e=>{
+        if (e.button && e.button!==0) return;
+        this.canvas.focus({preventScroll:true});this.pointers.set(e.pointerId,this.point(e));this.canvas.setPointerCapture(e.pointerId);
+        this.drag={point:this.point(e),camera:{...this.camera},moved:false};this.hideTooltip();this.canvas.classList.add('is-dragging');
+        if(this.pointers.size===2)this.pinch=this.pinchState();
+      };
+      this.canvas.onpointermove=e=>{
+        const point=this.point(e);
+        if(this.pointers.has(e.pointerId)){
+          this.pointers.set(e.pointerId,point);
+          if(this.pointers.size===2){const next=this.pinchState();if(this.pinch){this.zoom(next.distance/this.pinch.distance,next.mid);this.camera.x-=(next.mid.x-this.pinch.mid.x)/this.camera.scale;this.camera.y-=(next.mid.y-this.pinch.mid.y)/this.camera.scale;}this.pinch=next;if(this.drag)this.drag.moved=true;}
+          else if(this.drag){const dx=point.x-this.drag.point.x,dy=point.y-this.drag.point.y;this.drag.moved ||= Math.hypot(dx,dy)>4;this.camera.x=this.drag.camera.x-dx/this.camera.scale;this.camera.y=this.drag.camera.y-dy/this.camera.scale;}
+          this.requestDraw();return;
+        }
+        const node=this.hit(point); if(node?.id!==this.hover?.id){this.hover=node;this.path=new Set(node?connectionPath(node.id,this.allocated,this.nodes):[]);this.requestDraw();}
+        if(node)this.showTooltip(node,point);else this.hideTooltip();
+      };
+      const release=e=>{const point=this.point(e),click=this.pointers.size===1&&this.drag&&!this.drag.moved;this.pointers.delete(e.pointerId);if(click){const node=this.hit(point);if(node)this.select(node,false);}this.drag=null;this.pinch=null;this.canvas.classList.remove('is-dragging');if(this.pointers.size===1){const [p]=this.pointers.values();this.drag={point:p,camera:{...this.camera},moved:true};}};
+      this.canvas.onpointerup=release;this.canvas.onpointercancel=e=>{this.pointers.delete(e.pointerId);this.drag=null;this.pinch=null;this.canvas.classList.remove('is-dragging');};
+      this.canvas.onpointerleave=()=>{if(!this.drag){this.hover=null;this.path.clear();this.hideTooltip();this.requestDraw();}};
+      this.canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(e.key))e.preventDefault();if(e.key==='Home')this.fit();else if(e.key==='+'||e.key==='=')this.zoom(1.25);else if(e.key==='-')this.zoom(.8);else if(e.key.startsWith('Arrow')){const delta=100/this.camera.scale;this.camera.x+=e.key==='ArrowLeft'?-delta:e.key==='ArrowRight'?delta:0;this.camera.y+=e.key==='ArrowUp'?-delta:e.key==='ArrowDown'?delta:0;this.requestDraw();}};
+      this.mini.onclick=e=>{if(!this.miniBounds)return;const r=this.mini.getBoundingClientRect(),b=this.miniBounds;this.camera.x=b.x+(e.clientX-r.left)/r.width*b.w;this.camera.y=b.y+(e.clientY-r.top)/r.height*b.h;this.requestDraw();};
+    }
+    pinchState(){const [a,b]=this.pointers.values();return {mid:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};}
+    hit(point) {
+      let best=null,distance=Infinity;
+      for(const n of Object.values(this.nodes)){if(n.decoration)continue;const p=this.screen(n),d=Math.hypot(p.x-point.x,p.y-point.y),radius=Math.max(7,this.nodeSize(n)*this.camera.scale/2);if(d<radius&&d<distance){best=n;distance=d;}}
+      return best;
+    }
+    nodeSize(n){return n.type==='start'?210:n.type==='ascendancy-start'?200:n.ascendancy?(n.type==='notable'?208:160):n.type==='keystone'?208:n.type==='notable'||n.type==='socket'?152:104;}
+    name(n){return n.classes.length?n.classes.join(' / ')+' start':n.name.replace(/\[([^\]]+)\]/g,'$1');}
+    matches(n){return (this.name(n)+' '+this.options.stats(n).join(' ')+' '+n.id).toLowerCase().includes(this.query);}
+    select(node,move=true){
+      this.selected=node;
+      if(move){this.camera.x=node.x;this.camera.y=node.y;this.camera.scale=Math.max(this.camera.scale,.32);}
+      const icon=this.sprite(this.icon(node)),type=node.type.replace(/-/g,' '),active=this.allocated.has(node.id);
+      this.host.querySelector('.tree-detail').innerHTML='<div class="tree-detail-title">'+(icon?'<img src="'+escapeText(icon.file)+'" alt="">':'<span class="tree-root-emblem">✦</span>')+'<div><span>'+escapeText(type)+'</span><h3>'+escapeText(this.name(node))+'</h3><small class="'+(active?'is-allocated':'')+'">'+(active?'● Allocated':'○ Unallocated')+'</small></div></div><div class="tree-stat-lines">'+this.options.stats(node).flatMap(s=>s.split('•').map(s=>s.trim()).filter(Boolean)).map(s=>'<p>'+escapeText(s)+'</p>').join('')+'</div>'+(node.type==='start'?'<p class="tree-small">Starting location. Your character remains '+escapeText(this.options.character)+'.</p>':'')+'<p class="tree-small">Node '+node.id+' · Click inspects this saved build.</p>';
+      this.renderResults();this.requestDraw();
+    }
+    renderResults(){
+      let nodes=Object.values(this.nodes).filter(n=>!n.decoration&&(!this.allocatedOnly||this.allocated.has(n.id))&&this.matches(n));
+      nodes.sort((a,b)=>((a.type==='notable'||a.type==='keystone')?0:1)-((b.type==='notable'||b.type==='keystone')?0:1)||this.name(a).localeCompare(this.name(b)));
+      this.host.querySelector('.tree-result-heading').textContent=(this.query?'SEARCH RESULTS':this.allocatedOnly?'ALLOCATED PASSIVES':'ALL PASSIVES')+' · '+nodes.length;
+      this.host.querySelector('.tree-results').innerHTML=nodes.slice(0,100).map(n=>{const icon=this.sprite(this.icon(n));return '<button data-tree-node="'+n.id+'" class="'+(this.selected?.id===n.id?'is-selected':'')+'">'+(icon?'<img loading="lazy" src="'+escapeText(icon.file)+'" alt="">':'<span>✦</span>')+'<span>'+escapeText(this.name(n))+'<small>'+escapeText(n.type==='small'?this.options.stats(n)[0]||'Passive':n.type.replace(/-/g,' '))+'</small></span>'+(this.allocated.has(n.id)?'<i aria-label="Allocated">●</i>':'')+'</button>';}).join('')||'<p class="tree-small">No matching passives. Try another effect or turn off Allocated only.</p>';
+      this.host.querySelectorAll('[data-tree-node]').forEach(b=>b.onclick=()=>this.select(this.nodes[b.dataset.treeNode]));
+    }
+    sprite(name){const s=this.data.art?.sprites[name];return s&&/^icons\/tree-[a-f0-9]+\.webp$/.test(s.file)?s:null;}
+    icon(node){return this.options.icon?.(node)||node.icon;}
+    image(name){
+      const sprite=this.sprite(name);if(!sprite)return null;
+      if(!this.images.has(sprite.file)){const img=new Image();img.onload=()=>this.requestDraw();img.onerror=()=>{this.host.querySelector('.tree-art-status').textContent='Some tree artwork could not load.';};img.src=sprite.file;this.images.set(sprite.file,img);}
+      const img=this.images.get(sprite.file);return img.complete&&img.naturalWidth?img:null;
+    }
+    artwork(ctx,name,x,y,width,height=width,alpha=1){const img=this.image(name);if(!img)return false;ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(img,x-width/2,y-height/2,width,height);ctx.restore();return true;}
+    frame(n,state){
+      if(n.ascendancy){const key=this.options.ascendancy+'Frame'+(n.type==='notable'?'Large':'Small')+({alloc:'Allocated',path:'CanAllocate',unalloc:'Normal'}[state]);if(this.sprite(key))return key;}
+      return this.data.art?.overlays[n.type==='keystone'?'Keystone':n.type==='notable'?'Notable':n.type==='socket'?'Socket':'Normal']?.[state];
+    }
+    requestDraw(){if(this.destroyed||this.pendingDraw)return;this.pendingDraw=true;queueMicrotask(()=>{this.pendingDraw=false;if(!this.destroyed)this.draw();});}
+    draw(){
+      if(!this.width||this.destroyed)return;
+      const c=this.ctx,s=this.camera.scale;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,this.width,this.height);c.fillStyle='#0c0e0f';c.fillRect(0,0,this.width,this.height);
+      const bg=this.image('Background2');if(bg){const pattern=c.createPattern(bg,'repeat');c.save();c.globalAlpha=.55;c.fillStyle=pattern;c.fillRect(0,0,this.width,this.height);c.restore();}
+      if(this.options.ascendancy){const xs=this.options.chosen.map(n=>n.x),ys=this.options.chosen.map(n=>n.y),mid=this.screen({x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2});this.artwork(c,this.data.art?.classArt[this.options.ascendancy],mid.x,mid.y,1800*s,1800*s,.6);}
+      const visible=n=>{const p=this.screen(n);return p.x>-180&&p.x<this.width+180&&p.y>-180&&p.y<this.height+180;};
+      for(const e of this.edges){
+        const a=this.nodes[e.from],b=this.nodes[e.to],p=this.screen(a),q=this.screen(b);if(Math.max(p.x,q.x)<-250||Math.min(p.x,q.x)>this.width+250||Math.max(p.y,q.y)<-250||Math.min(p.y,q.y)>this.height+250)continue;
+        const active=this.allocated.has(a.id)&&this.allocated.has(b.id),path=this.path.has(a.id)&&this.path.has(b.id);
+        c.beginPath();
+        if(Number.isFinite(e.cx)&&Number.isFinite(e.cy)){
+          const center=this.screen({x:e.cx,y:e.cy}),r=Math.hypot(p.x-center.x,p.y-center.y),a1=Math.atan2(p.y-center.y,p.x-center.x),a2=Math.atan2(q.y-center.y,q.x-center.x);let delta=(a2-a1+Math.PI*3)%(Math.PI*2)-Math.PI;
+          if(Math.abs(r-Math.hypot(q.x-center.x,q.y-center.y))<2)c.arc(center.x,center.y,r,a1,a1+delta,delta<0);else{c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);}
+        }else{c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);}
+        c.strokeStyle=path?'#e7e5b0':active?'#d8ae5d':'#605440';c.lineWidth=clamp(s*(active?15:9),active?2:1,active?6:3);c.globalAlpha=path||active?1:.5;c.stroke();c.globalAlpha=1;
+      }
+      for(const n of Object.values(this.nodes)){
+        if(!visible(n))continue;
+        if(n.decoration){const p=this.screen(n);this.artwork(c,n.icon,p.x,p.y,380*s,380*s,.25);continue;}
+        const p=this.screen(n),active=this.allocated.has(n.id),hover=this.hover?.id===n.id,selected=this.selected?.id===n.id,match=!!this.query&&this.matches(n),state=active||hover?'alloc':this.path.has(n.id)?'path':'unalloc',size=this.nodeSize(n)*s;
+        if(n.type==='start'){
+          const cls=n.classes.includes('Druid')?'Druid':n.classes[n.classes.length-1];
+          c.save();c.beginPath();c.arc(p.x,p.y,size*.52,0,Math.PI*2);c.clip();this.artwork(c,this.data.art?.classArt[cls],p.x,p.y,size*1.8,size*1.8,.85);c.restore();
+          c.beginPath();c.arc(p.x,p.y,size*.52,0,Math.PI*2);c.strokeStyle=active?'#e2bc76':'#715f43';c.lineWidth=2;c.stroke();
+        }else{
+          if(size>=7){
+            this.artwork(c,this.icon(n),p.x,p.y,(n.type==='notable'?128:n.type==='keystone'?176:n.type==='socket'?128:64)*s,undefined,active||hover?1:.58);
+            if(!this.artwork(c,this.frame(n,state),p.x,p.y,size,size)){c.beginPath();c.arc(p.x,p.y,Math.max(2,size/2),0,Math.PI*2);c.strokeStyle=active?'#d8bb7f':'#73664a';c.lineWidth=1.2;c.stroke();}
+          }else{c.beginPath();c.arc(p.x,p.y,active?2.2:1.1,0,Math.PI*2);c.fillStyle=active?'#e9c77e':'#6b624f';c.fill();}
+        }
+        if(selected||hover||match){c.beginPath();c.arc(p.x,p.y,Math.max(8,size*.62),0,Math.PI*2);c.strokeStyle=match?'#8dcadd':selected?'#f3dfa6':'#e3cb93';c.lineWidth=selected?2:1;c.shadowBlur=match?12:8;c.shadowColor=c.strokeStyle;c.stroke();c.shadowBlur=0;}
+        if(n.type==='start'||(n.type==='notable'&&active&&s>=.44)||selected||hover){
+          c.font=(selected?'600 ':'')+'12px Georgia';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#080a0b';c.fillStyle=selected?'#ffebbb':'#dac79e';const name=this.name(n),y=p.y+size*.65+15;c.strokeText(name,p.x,y);c.fillText(name,p.x,y);
+        }
+      }
+      this.host.querySelector('.tree-zoom').textContent=Math.round(s*100)+'%';this.canvas.setAttribute('data-zoom',String(s));this.drawMini();
+    }
+    drawMini(){
+      const ctx=this.mini.getContext('2d'),nodes=this.options.chosen.length?this.options.chosen:Object.values(this.nodes),xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y),left=Math.min(...xs)-1300,right=Math.max(...xs)+1300,top=Math.min(...ys)-1300,bottom=Math.max(...ys)+1300;
+      const scale=Math.min(180/(right-left),115/(bottom-top)),w=180/scale,h=115/scale,x=(left+right-w)/2,y=(top+bottom-h)/2;this.miniBounds={x,y,w,h};ctx.clearRect(0,0,180,115);ctx.fillStyle='#0c0e10e8';ctx.fillRect(0,0,180,115);
+      for(const e of this.edges){if(!this.allocated.has(e.from)||!this.allocated.has(e.to))continue;const a=this.nodes[e.from],b=this.nodes[e.to];ctx.beginPath();ctx.moveTo((a.x-x)*scale,(a.y-y)*scale);ctx.lineTo((b.x-x)*scale,(b.y-y)*scale);ctx.strokeStyle='#a68d54';ctx.lineWidth=1;ctx.stroke();}
+      ctx.strokeStyle='#eee0ae';ctx.lineWidth=1;ctx.fillStyle='#eddda014';const vx=(this.camera.x-this.width/this.camera.scale/2-x)*scale,vy=(this.camera.y-this.height/this.camera.scale/2-y)*scale,vw=this.width/this.camera.scale*scale,vh=this.height/this.camera.scale*scale;ctx.fillRect(vx,vy,vw,vh);ctx.strokeRect(vx,vy,vw,vh);
+    }
+    showTooltip(n,p){
+      this.tooltip.innerHTML='<strong>'+escapeText(this.name(n))+'</strong><span>'+escapeText(n.type.replace(/-/g,' '))+' · '+(this.allocated.has(n.id)?'Allocated':'Unallocated')+'</span>'+this.options.stats(n).map(s=>'<p>'+escapeText(s)+'</p>').join('')+(this.path.size?'<small>Connection preview · '+(this.path.size-1)+' additional nodes. Inspect before planning.</small>':'');
+      this.tooltip.hidden=false;this.tooltip.style.left=clamp(p.x+22,12,this.width-334)+'px';this.tooltip.style.top=clamp(p.y+22,80,this.height-this.tooltip.offsetHeight-14)+'px';
+    }
+    hideTooltip(){this.tooltip.hidden=true;}
+  }
+  const api={TreeCanvas,zoomAt,connectionPath};if(typeof module==='object')module.exports=api;else root.ForgePassiveTree=api;
+})(typeof window==='object'?window:{});
+</script>
 <script id="forge-build-review-script">
 /* Review the exact saved candidate. Opening this view never changes a build. */
 (function(root){
@@ -6673,7 +6920,7 @@ init();
     if(alternate.some(n=>n.id===61525)&&className==='Mercenary')return 'Druid-side route: the Templar variant of Split Personality opens this shared starting point. You remain a Mercenary / Gemling. Use an ordinary allocated jewel socket for setup; the unique Ruby cannot go in a Sinister socket. This saved tree includes the alternate root. A saved root proves calculator representation, not in-game jewel-removal behaviour. If your character already retains this route after removal, another Ruby is unnecessary for that final state.';
     return alternate.length?'This build saves an alternate class starting point. Confirm the matching Split Personality variant or other access mechanic before copying the route in game.':'This saved tree uses its own class starting area.';
   }
-  let treePromise,dialog,previousFocus,model,section='tree',zoom=1,center,selected;
+  let treePromise,dialog,previousFocus,model,section='tree',treeCanvas;
   function parse(xml,catalog,data){
     const doc=new DOMParser().parseFromString(xml,'application/xml');
     if(doc.querySelector('parsererror')||!doc.querySelector('PathOfBuilding2'))throw Error('A complete PoB2 build is required.');
@@ -6686,62 +6933,49 @@ init();
     const items=doc.querySelector('Items'),itemSets=Array.from(items?.querySelectorAll(':scope > ItemSet')||[]),itemSet=itemSets.find(s=>s.getAttribute('id')===(items?.getAttribute('activeItemSet')||'1'))||(!itemSets.length?items:null);
     const itemMap=Object.fromEntries(Array.from(items?.querySelectorAll(':scope > Item')||[]).map(i=>[i.getAttribute('id'),i.textContent.trim()]));
     const gear=Array.from(itemSet?.querySelectorAll('Slot')||[]).filter(s=>Number(s.getAttribute('itemId'))>0).map(s=>({slot:s.getAttribute('name'),text:itemMap[s.getAttribute('itemId')]||'Item missing'}));
-    for(const s of spec?.querySelectorAll('Socket')||[])if(Number(s.getAttribute('itemId'))>0)gear.push({slot:'Jewel socket '+s.getAttribute('nodeId'),text:itemMap[s.getAttribute('itemId')]||'Item missing'});
-    return {selection,overrides,groups,gear,notes:doc.querySelector('Notes')?.textContent||'',className:build?.getAttribute('className'),ascendancy:build?.getAttribute('ascendClassName'),level:build?.getAttribute('level'),version:spec?.getAttribute('treeVersion'),setName:set?.getAttribute('title')||'Active skill set'};
+    const jewelIcons={};
+    for(const s of spec?.querySelectorAll('Socket')||[])if(Number(s.getAttribute('itemId'))>0){
+      const text=itemMap[s.getAttribute('itemId')]||'Item missing';gear.push({slot:'Jewel socket '+s.getAttribute('nodeId'),text});
+      const base=text.split(/\r?\n/).map(s=>s.trim()).find(s=>/^(Time-Lost )?(Ruby|Emerald|Sapphire|Diamond)$/.test(s));if(base)jewelIcons[s.getAttribute('nodeId')]=base;
+    }
+    return {selection,overrides,jewelIcons,groups,gear,notes:doc.querySelector('Notes')?.textContent||'',className:build?.getAttribute('className'),ascendancy:build?.getAttribute('ascendClassName'),level:build?.getAttribute('level'),version:spec?.getAttribute('treeVersion'),setName:set?.getAttribute('title')||'Active skill set'};
   }
   function ensureDialog(){
     if(dialog)return;
     dialog=document.createElement('dialog');dialog.id='forge-build-review';dialog.setAttribute('aria-labelledby','review-title');
     document.body.appendChild(dialog);
-    dialog.addEventListener('close',()=>previousFocus?.focus());
+    dialog.addEventListener('close',()=>{treeCanvas?.destroy();treeCanvas=null;previousFocus?.focus();});
   }
   function statText(n){return model.overrides[n.id]?['Allocated attribute: +5 '+model.overrides[n.id]]:n.stats.map(plain);}
-  function nodeDetail(n){selected=n.id;const panel=dialog.querySelector('#review-node-detail');panel.innerHTML='<strong>'+esc(n.classes?.length?n.classes.join(' / ')+' starting point':n.name)+'</strong><p>'+esc(n.type==='start'?'Class root; does not spend a normal passive point.':statText(n).join(' · ')||'No additional stat text in the source.')+'</p><small>Node '+n.id+(model.selection.nodes.some(x=>x.id===n.id)?' · Allocated':' · Nearby, unallocated')+'</small>';dialog.querySelectorAll('[data-node]').forEach(e=>e.classList.toggle('is-selected',Number(e.dataset.node)===n.id));drawMap();}
   function mapNodes(){
     const asc=section==='ascendancy';return model.selection.nodes.filter(n=>Boolean(n.ascendancy)===asc).sort((a,b)=>({start:0,'ascendancy-start':0,notable:1,keystone:1,socket:2,small:3}[a.type]??3)-({start:0,'ascendancy-start':0,notable:1,keystone:1,socket:2,small:3}[b.type]??3));
   }
-  function drawMap(reset=false){
-    const chosen=mapNodes(),ids=new Set(chosen.map(n=>n.id));
-    if(!chosen.length){dialog.querySelector('#review-map').innerHTML='<p>No mapped allocation in this section.</p>';return;}
-    if(reset||!center){const xs=chosen.map(n=>n.x),ys=chosen.map(n=>n.y);center={x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2,w:Math.max(1200,Math.max(...xs)-Math.min(...xs)+800),h:Math.max(1000,Math.max(...ys)-Math.min(...ys)+800)};zoom=1;}
-    const nearby=new Set([...ids,...chosen.flatMap(n=>n.adjacent)]),nodes=[...nearby].map(id=>model.data.nodes[id]).filter(n=>n&&Boolean(n.ascendancy)===(section==='ascendancy')),seen=new Set();
-    const w=center.w/zoom,h=center.h/zoom,textSize=Math.max(w/Math.max(300,dialog.querySelector('#review-map').clientWidth),h/480)*13;
-    let svg='<svg role="group" aria-label="'+(section==='ascendancy'?'Ascendancy':'Passive')+' tree map" viewBox="'+[center.x-w/2,center.y-h/2,w,h].join(' ')+'" xmlns="http://www.w3.org/2000/svg">';
-    for(const n of nodes)for(const other of n.adjacent){const end=model.data.nodes[other],key=[n.id,other].sort((a,b)=>a-b).join(':');if(!end||!nearby.has(other)||seen.has(key)||Boolean(end.ascendancy)!==Boolean(n.ascendancy))continue;seen.add(key);svg+='<line x1="'+n.x+'" y1="'+n.y+'" x2="'+end.x+'" y2="'+end.y+'" class="'+(ids.has(n.id)&&ids.has(other)?'allocated':'nearby')+'"/>';}
-    for(const n of nodes){const active=ids.has(n.id),name=n.classes.length?n.classes.join(' / ')+' start':n.name,r=n.type==='start'?95:n.type==='notable'||n.type==='keystone'?62:35;svg+='<g role="button" tabindex="0" data-node="'+n.id+'" aria-label="'+esc(name+(active?', allocated':', unallocated'))+'" class="'+(active?'allocated':'nearby')+(n.id===selected?' is-selected':'')+'"><title>'+esc(name+' — '+statText(n).join('; '))+'</title><circle cx="'+n.x+'" cy="'+n.y+'" r="'+r+'"/>'+(active&&(n.type==='start'||n.id===selected)?'<text style="font-size:'+textSize+'px;stroke-width:'+textSize/5+'px" x="'+(n.x+100)+'" y="'+(n.y-80)+'">'+esc(name)+'</text>':'')+'</g>';}
-    dialog.querySelector('#review-map').innerHTML=svg+'</svg>';
-    dialog.querySelectorAll('#review-map [data-node]').forEach(e=>{e.onclick=()=>nodeDetail(model.data.nodes[e.dataset.node]);e.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();e.click();}};});
-    const svgEl=dialog.querySelector('svg');let drag;
-    svgEl.onpointerdown=e=>{if(e.target.closest('[data-node]'))return;drag={x:e.clientX,y:e.clientY,cx:center.x,cy:center.y};svgEl.setPointerCapture(e.pointerId);};
-    svgEl.onpointermove=e=>{if(!drag)return;const rect=svgEl.getBoundingClientRect(),scale=Math.max(w/rect.width,h/rect.height);center.x=drag.cx-(e.clientX-drag.x)*scale;center.y=drag.cy-(e.clientY-drag.y)*scale;svgEl.setAttribute('viewBox',[center.x-w/2,center.y-h/2,w,h].join(' '));};
-    svgEl.onpointerup=()=>{drag=null;};svgEl.onpointercancel=()=>{drag=null;};
-  }
   function renderSection(){
+    treeCanvas?.destroy();treeCanvas=null;
     dialog.querySelectorAll('[data-section]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.section===section)));
-    const body=dialog.querySelector('#review-body');
+    const body=dialog.querySelector('#review-body');body.classList.toggle('is-tree-section',section==='tree'||section==='ascendancy');
     if(section==='skills'){body.innerHTML='<p>'+esc(model.setName)+'. Gem levels and quality below are the saved base values; equipment and Ascendancy bonuses apply during calculation.</p><div class="review-skills">'+model.groups.map(g=>'<article><h3>'+esc(g.name)+(g.enabled?'':' · Disabled')+'</h3>'+(g.slot?'<p>'+esc(g.slot)+'</p>':'')+g.gems.map(g=>'<div class="review-gem '+(g.support?'support':'active')+'"><span>'+esc(g.name)+'</span><small>'+(g.support===true?'Support':g.support===false?'Active skill':'Unidentified gem')+' · Level '+esc(g.level)+' · Quality '+esc(g.quality)+(g.enabled?'':' · Disabled')+'</small></div>').join('')+'</article>').join('')+'</div>';return;}
     if(section==='gear'){body.innerHTML='<div class="review-skills">'+model.gear.map(g=>'<article><h3>'+esc(g.slot)+'</h3><pre>'+esc(g.text)+'</pre></article>').join('')+'</div>';return;}
     if(section==='progression'){const plan=model.notes.includes('LEVELING PLAN')?model.notes.split('LEVELING PLAN')[1].split('SPLIT PERSONALITY')[0]:'No leveling plan is saved in this build. Open Build notes for any existing guidance.';body.innerHTML='<pre class="review-notes">'+esc(plan)+'</pre>';return;}
     if(section==='notes'){body.innerHTML='<pre class="review-notes">'+esc(model.notes||'No saved notes.')+'</pre>';return;}
-    const nodes=mapNodes();body.innerHTML=(section==='tree'?'<p class="review-route">'+esc(startAdvice(model.selection.nodes,model.className))+'</p>':'<p>'+esc(model.ascendancy)+' allocation. Changing the starting area does not grant another Ascendancy.</p>')+(!model.selection.supported?'<p>Visual geometry is unavailable for this tree version. Export the complete code to the matching PoB2 version.</p>':'')+(model.selection.missing.length?'<p>Unmapped node IDs: '+esc(model.selection.missing.join(', '))+'. They are preserved in the saved code.</p>':'')+'<div class="review-map-layout"><div><div class="review-map-tools"><button data-zoom="in" aria-label="Zoom in tree">＋</button><button data-zoom="out" aria-label="Zoom out tree">−</button><button data-zoom="reset">Fit tree</button><span>Gold: allocated · Grey: nearby · Drag to pan</span></div><div id="review-map"></div><div id="review-node-detail" aria-live="polite">Select a node to read its effects.</div></div><aside><label>Find an allocated passive<input id="review-filter" type="search" placeholder="Name, effect or node number"></label><div id="review-node-list">'+nodes.map(n=>'<button data-list-node="'+n.id+'"><strong>'+esc(n.classes.length?n.classes.join(' / ')+' start':n.name)+'</strong><small>'+esc(statText(n).join(' · '))+'</small></button>').join('')+'</div></aside></div><p class="review-source">Tree layout: GGG '+esc(model.data.version)+'. Connections are drawn from the pinned source; see input checks for calculator retention. Item anoints appear under Gear and jewels. <a href="'+esc(model.data.source.url)+'" target="_blank" rel="noopener">Source</a></p>';
-    drawMap(true);
-    body.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{zoom=b.dataset.zoom==='in'?Math.min(8,zoom*1.5):Math.max(.6,zoom/1.5);drawMap(b.dataset.zoom==='reset');});
-    body.querySelectorAll('[data-list-node]').forEach(b=>b.onclick=()=>{const n=model.data.nodes[b.dataset.listNode];center.x=n.x;center.y=n.y;zoom=Math.max(zoom,2);nodeDetail(n);});
-    body.querySelector('#review-filter').oninput=e=>body.querySelectorAll('[data-list-node]').forEach(b=>{b.hidden=!(b.textContent+' '+b.dataset.listNode).toLowerCase().includes(e.target.value.toLowerCase());});
+    if(!model.selection.supported){body.innerHTML='<p class="review-unmapped">Visual geometry is unavailable for this tree version. Export the complete code to the matching PoB2 version.</p>';return;}
+    const nodes=mapNodes();
+    body.innerHTML=(model.selection.missing.length?'<p class="review-unmapped">Unmapped node IDs: '+esc(model.selection.missing.join(', '))+'. They remain in the saved code.</p>':'')+'<div class="review-tree-workspace"></div>';
+    treeCanvas=new ForgePassiveTree.TreeCanvas(body.querySelector('.review-tree-workspace'),{data:model.data,chosen:nodes,ascendancy:section==='ascendancy'?model.ascendancy:null,ascendancyId:section==='ascendancy'?nodes.find(n=>n.ascendancy)?.ascendancy:null,character:model.className,stats:statText,icon:n=>model.jewelIcons[n.id]||(model.overrides[n.id]?"Art/2DArt/SkillIcons/passives/plus"+model.overrides[n.id].toLowerCase()+".dds":n.icon),advice:section==='tree'?startAdvice(model.selection.nodes,model.className):'You remain '+model.ascendancy+'. Changing the starting area grants no other Ascendancy.'});
   }
+
   async function open(options){
     const catalog=await loadPlannerCatalog();
     if(!treePromise)treePromise=Promise.resolve(catalog.treeView);
     if(!catalog.treeView)throw Error('Tree map could not be loaded.');
-    const data=await treePromise,parsed=parse(options.xml,catalog,data);ensureDialog();previousFocus=document.activeElement;model={...parsed,...options,data};section='tree';selected=null;
+    const data=await treePromise,parsed=parse(options.xml,catalog,data);ensureDialog();previousFocus=document.activeElement;model={...parsed,...options,data};section='tree';
     const validation=options.validation,counts=Number.isFinite(validation?.passivePoints)?' · '+validation.passivePoints+' normal / '+validation.ascendancyPoints+' Ascendancy points':'';
     dialog.innerHTML='<header><div><span>BUILD OVERVIEW</span><h2 id="review-title">'+esc(options.name||'Current build')+'</h2><p>Level '+esc(model.level)+' '+esc(model.ascendancy)+esc(counts)+'</p></div><button id="review-close" aria-label="Close build overview">✕</button></header><nav aria-label="Build sections">'+[['tree','Passive tree'],['skills','Skills & supports'],['ascendancy','Ascendancy'],['progression','Leveling plan'],['gear','Gear & jewels'],['notes','Build notes']].map(([id,label])=>'<button data-section="'+id+'">'+label+'</button>').join('')+'</nav><p class="review-validation">'+esc(validation?(validation.valid?'PoB2 input checks passed for this saved candidate.':'Input checks require attention: '+(validation.issues||[]).join(' ')):'This view shows the saved build. Calculate it to check node retention and requirements.')+'</p><main id="review-body"></main>';
-    dialog.querySelector('#review-close').onclick=()=>dialog.close();dialog.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>{section=b.dataset.section;renderSection();});renderSection();if(!dialog.open)dialog.showModal();
+    dialog.querySelector('#review-close').onclick=()=>dialog.close();dialog.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>{section=b.dataset.section;renderSection();});if(!dialog.open)dialog.showModal();renderSection();
   }
   async function openCurrent(){try{const exported=await encodePobCode(currentBuild);await open({xml:exported.xml||await decodePobCode(exported.code),name:'Current Optimizer build'});}catch(error){alert(error.message);}}
   const api={open,openCurrent,parse,treeSelection,startAdvice,esc};if(typeof module==='object')module.exports=api;else root.ForgeBuildReview=api;
 })(typeof window==='object'?window:{});
-
 </script>
 <script src="poe2forge-advisor.js"></script>
 
