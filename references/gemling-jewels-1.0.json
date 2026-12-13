@@ -1,0 +1,64 @@
+{
+  "record": {
+    "title": "Gemling colours and passive jewels: 1.0 source check",
+    "patch": "1.0.0",
+    "observedAt": "2026-12-12",
+    "Gemling": {
+      "url": "https://poe2db.tw/us/Gemling_Legionnaire",
+      "GemStudded": {
+        "basis": "All support colours tied for highest socketed count qualify",
+        "red": "Incoming hits have no critical damage bonus",
+        "blue": "30% less skill cost",
+        "green": "40% less movement penalty while using skills"
+      },
+      "IntegratedEfficiency": {
+        "basis": "Supports connected to the affected skill",
+        "redIncreasedDamagePercent": 20,
+        "blueIncreasedCritPercent": 20,
+        "greenIncreasedSkillSpeedPercent": 6
+      },
+      "ThaumaturgicalInfusion": {
+        "basis": "Per three socketed supports",
+        "red": "1 maximum fire resistance",
+        "blue": "1 maximum cold resistance",
+        "green": "1 maximum lightning resistance"
+      },
+      "nativeLimit": "Historical PoB0.23.1 tie-handling controls have not been revalidated here. Tooltip wording alone does not prove native tie simulation."
+    },
+    "Shred": {
+      "url": "https://poe2db.tw/us/Shred",
+      "freeze": "Normal, fast and final strikes cannot freeze. Ice Fragments require an already frozen target.",
+      "implication": "Preserve a separate verified freeze source in a wolf rotation."
+    },
+    "SplitPersonality": {
+      "url": "https://poe2db.tw/us/Split_Personality",
+      "variants": [
+        "Warrior",
+        "Ranger",
+        "Sorceress",
+        "Mercenary",
+        "Templar",
+        "Shadow"
+      ],
+      "rootCheck": {
+        "node": 61525,
+        "gggId": "templar598",
+        "sharedClasses": [
+          "Templar",
+          "Druid"
+        ],
+        "source": "https://github.com/grindinggear/poe2-skilltree-export/blob/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18/data.json",
+        "version": "1.0.0 preview"
+      },
+      "rule": "The final build retains the jewel in an ordinary socket. Alternate starts do not grant another ascendancy."
+    },
+    "Voices": {
+      "url": "https://poe2db.tw/us/Voices",
+      "currentPublishedSinisterSockets": 2,
+      "rule": "Three-socket variants in older native data are historical evidence; current obtainable availability is not established."
+    }
+  },
+  "limits": [
+    "Targeted public source and tree checks only. Native jewel controls, pricing, current drops and whole-build improvement require separate validation."
+  ]
+}

@@ -2,7 +2,7 @@
 -- No market lookup and no claim of a global optimum. All outputs are hypothetical.
 return function(build, options, statKeys)
     local set = build.itemsTab.activeItemSet
-    if set.useSecondWeaponSet then error('Switch to the primary weapon set in PoB2 before optimizing this crossbow') end
+    if (set.weaponSet or (set.useSecondWeaponSet and 2 or 1)) ~= 1 then error('Switch to the primary weapon set in PoB2 before optimizing this crossbow') end
     local id = set['Weapon 1'] and set['Weapon 1'].selItemId
     local original = id and build.itemsTab.items[id]
     if not original or original.base.type ~= 'Crossbow' or original.rarity ~= 'RARE' then error('This first optimization pass supports an equipped rare crossbow') end

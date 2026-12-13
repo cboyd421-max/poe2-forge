@@ -14,7 +14,7 @@ const supportGem = Object.keys(catalog.gems).find(k=>catalog.gems[k].support);
 const metaGem = Object.keys(catalog.gems).find(k=>catalog.gems[k].meta && !catalog.gems[k].support);
 assert.ok(passive && secondPassive && catalog.gems[activeGem] && metaGem);
 const xml = `<PathOfBuilding2><Build className="Mercenary" ascendClassName="Gemling Legionnaire" level="62"><PlayerStat stat="CombinedDPS" value="11000"/></Build>
-<Tree activeSpec="2"><Spec treeVersion="0_5" nodes="99999999"/><Spec treeVersion="0_5" nodes="${passive[0]},${secondPassive[0]}"><WeaponSet1 nodes="${secondPassive[0]}"/><Overrides><AttributeOverride strNodes="${passive[0]}" dexNodes="" intNodes=""/></Overrides></Spec></Tree>
+<Tree activeSpec="2"><Spec treeVersion="${catalog.pobTreeVersions[0]}" nodes="99999999"/><Spec treeVersion="${catalog.pobTreeVersions[0]}" nodes="${passive[0]},${secondPassive[0]}"><WeaponSet1 nodes="${secondPassive[0]}"/><Overrides><AttributeOverride strNodes="${passive[0]}" dexNodes="" intNodes=""/></Overrides></Spec></Tree>
 <Items activeItemSet="2"><Item id="1">Rarity: RARE
 Fixture Amulet
 Jade Amulet
@@ -113,7 +113,18 @@ async function download(p) {
     await p.reload();await p.evaluate(()=>{switchTab('theorycraft');switchSubtab('game-planner');});assert.ok(await p.locator('#planner-download').isDisabled());
   });
   await test('Unknown tree versions never map numeric IDs using a different version',async p=>{
-    await importPob(p,xml.replaceAll('0_5','0_99'));await p.getByRole('button',{name:'Use current PoB2 build'}).click();await p.locator('#planner-workspace').waitFor();assert.equal(await p.evaluate(()=>plannerGuide.passives.length),0);assert.match(await p.locator('#planner-report').innerText(),/0_99/);
+    await importPob(p,xml.replaceAll(catalog.pobTreeVersions[0],'0_99'));await p.getByRole('button',{name:'Use current PoB2 build'}).click();await p.locator('#planner-workspace').waitFor();assert.equal(await p.evaluate(()=>plannerGuide.passives.length),0);assert.match(await p.locator('#planner-report').innerText(),/0_99/);
+  });
+  await test('The former 0.5 tree cannot be translated using the 1.0 numeric ID map',async p=>{
+    await importPob(p,xml.replaceAll(catalog.pobTreeVersions[0],'0_5'));await p.getByRole('button',{name:'Use current PoB2 build'}).click();await p.locator('#planner-workspace').waitFor();assert.equal(await p.evaluate(()=>plannerGuide.passives.length),0);assert.match(await p.locator('#planner-report').innerText(),/0_5/);
+  });
+  await test('Third weapon equipment translates while unconfirmed third passive scope is an explicit omission',async p=>{
+    const text=xml.replace('<WeaponSet1 nodes="'+secondPassive[0]+'"/>','<WeaponSet3 nodes="'+secondPassive[0]+'"/>').replace('<Slot name="Amulet" itemId="1"/>','<Slot name="Weapon 1 Set 3" itemId="1"/>');
+    await importPob(p,text);await p.getByRole('button',{name:'Use current PoB2 build'}).click();await p.locator('#planner-workspace').waitFor();
+    assert.equal(await p.evaluate(()=>plannerGuide.inventory_slots[0].inventory_id),'Weapon3');assert.equal(await p.evaluate(()=>plannerGuide.passives.length),1);assert.match(await p.locator('#planner-report').innerText(),/Third weapon-set passive/);assert.ok(await p.locator('#planner-download').isDisabled());
+  });
+  await test('Additional 1.0 charm positions remain explicit omissions until upstream maps them',async p=>{
+    await importPob(p,beltXml([['Charm 4',beltItems[2][1]]]));await p.getByRole('button',{name:'Use current PoB2 build'}).click();await p.locator('#planner-workspace').waitFor();assert.match(await p.locator('#planner-report').innerText(),/Charm 4/);assert.match(await p.locator('#planner-report').innerText(),/unverified/);assert.ok(await p.locator('#planner-download').isDisabled());
   });
   await test('An invalid selected set fails without replacing an existing guide',async p=>{
     await importFile(p);await importPob(p,xml.replace('activeSkillSet="2"','activeSkillSet="999"'));await p.getByRole('button',{name:'Use current PoB2 build'}).click();await p.waitForFunction(()=>document.getElementById('planner-status').classList.contains('error'));assert.match(await p.locator('#planner-status').innerText(),/selected SkillSet/);assert.equal(await p.evaluate(()=>plannerGuide.name),guide.name);

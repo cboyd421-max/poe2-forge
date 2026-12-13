@@ -17,7 +17,12 @@ function discover(env=process.env){
   try{
     const manifest=fs.readFileSync(path.join(pob,'manifest.xml'),'utf8');
     const version=manifest.match(/<Version\b[^>]*\bnumber="([^"]+)"/)?.[1]||'installed';
-    return {available:true,pob,python,version,identity:hash(manifest)};
+    // Coverage checks inspect these actual definitions, not the release label.
+    const coverageInputs=['Data/Skills/sup_dex.lua','Data/Skills/sup_str.lua'].map(file=>{
+      try{return hash(fs.readFileSync(path.join(pob,file)));}catch{return 'missing:'+file;}
+    });
+    coverageInputs.push(hash(fs.readFileSync(path.join(__dirname,'tools/pob2/patch-coverage.json'))));
+    return {available:true,pob,python,version,identity:hash([manifest,...coverageInputs].join('\n'))};
   }catch{return {available:false,reason:'PoB2 installation metadata is missing. Finish its installation first.'};}
 }
 function runNative(config,xml,skillGroup,signal,root,optimization=null){

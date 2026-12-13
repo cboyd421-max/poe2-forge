@@ -4,12 +4,18 @@ No Python packages are required. One fresh Lua state/process per build prevents
 cross-build cache contamination. This does not drive or change the desktop UI.
 """
 import ctypes
+import importlib.util
 import json
 import os
 from pathlib import Path
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+sys.dont_write_bytecode = True
+coverage_spec = importlib.util.spec_from_file_location('forge_patch_coverage', Path(__file__).with_name('patch_coverage.py'))
+coverage_module = importlib.util.module_from_spec(coverage_spec)
+coverage_spec.loader.exec_module(coverage_module)
+inspect_coverage = coverage_module.inspect_coverage
 
 
 def run():
@@ -68,6 +74,7 @@ def run():
             global_string('_FORGE_ASCENDANCY', root.find('Build').get('ascendClassName', 'None'))
             global_string('_FORGE_SKILL', str(skill or ''))
             global_string('_FORGE_OPTIMIZE', json.dumps(optimization) if optimization else '')
+            global_string('_FORGE_PATCH_COVERAGE', json.dumps(inspect_coverage(pob)))
             tree = root.find('Tree')
             specs = tree.findall('Spec') if tree is not None else []
             spec_index = int(tree.get('activeSpec', '1')) - 1 if tree is not None else 0

@@ -1,0 +1,58 @@
+{
+  "record": {
+    "title": "PoE2 Wiki Version 1.0.0 patch page: verified revision and cross-checks",
+    "patch": "1.0.0",
+    "observedAt": "2026-12-12",
+    "url": "https://www.poe2wiki.net/wiki/Version_1.0.0",
+    "revision": {
+      "oldid": 138393,
+      "permanentUrl": "https://www.poe2wiki.net/index.php?title=Version_1.0.0&oldid=138393",
+      "lastEdited": "2026-12-11T17:08",
+      "editSummary": "Updates for 11th December",
+      "pageProtected": true
+    },
+    "siteNotice": "The wiki displays a banner that pages are still being updated for the full release. Only this patch page revision was reviewed; individual skill, support and item pages were not.",
+    "crossChecked": {
+      "ArmourExplosion": {
+        "attackDamagePercentAtLevels1to20": [
+          40,
+          145
+        ],
+        "radiusMetres": 1.6,
+        "agreesWithOfficial": true,
+        "appearsIn": [
+          "Support Gem Changes",
+          "Updates for 11th December"
+        ]
+      },
+      "RakiatasFlow": {
+        "summary": "Now only supports empowered Spells or Attacks (previously any hitting skill).",
+        "agreesWithOfficial": true
+      },
+      "GarukhansResolve": {
+        "summary": "Combo Finisher family; requires 12 Combo to use supported skills.",
+        "agreesWithOfficial": true
+      },
+      "LunarAssault": {
+        "ordinaryQuality20PhysicalAsExtraColdPercent": 20,
+        "advancedThaumaturgyMoreFreezeDurationPercent": 40,
+        "agreesWithOfficial": true
+      }
+    },
+    "december11UpdateTopics": [
+      "Original Sin and Sunsplinter rebalanced (existing Original Sin items unaffected)",
+      "Dance with Death keystone reworked and moved to the Duelist area; the old keystone stat on existing items becomes Withering Disintegration",
+      "Crossbow skill mana costs listed per gem level 1 and 20",
+      "Hexblast targeting and quality changed; Ravenous Swarm attacks faster, no longer expires, and breaks armour",
+      "Armour Explosion rescaled (see crossChecked)",
+      "Rupture renamed to Compound Fracture",
+      "Staff, wand and focus modifier changes: focus +1 spell gem levels now a prefix; Amanamu minion-level prefix; increased spell/typed damage prefixes become more damage"
+    ],
+    "authority": "Community wiki mirroring the official notes. The official GGG post remains the authority; the wiki is corroboration and a readable index, not an independent source of mechanics."
+  },
+  "limits": [
+    "Only the Version 1.0.0 patch page at revision 138393 was verified in a browser; later revisions and individual wiki pages are unreviewed.",
+    "Topics are summaries for retrieval, not the complete patch text; consult the official notes for exact wording.",
+    "Hotfix changes after the main notes are recorded in patch-1.0.json, not here."
+  ]
+}

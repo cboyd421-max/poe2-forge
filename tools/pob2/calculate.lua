@@ -72,14 +72,18 @@ for index, group in ipairs(build.skillsTab.socketGroupList) do
     end
 end
 local group = build.skillsTab.socketGroupList[build.mainSocketGroup]
+local validation = dofile(_FORGE_HELPERS .. '/validate.lua')(build)
 if _FORGE_OPTIMIZE and _FORGE_OPTIMIZE ~= '' then
+    if #validation.patchCoverage.issues > 0 then
+        error('Current-patch optimization is unavailable: '..validation.patchCoverage.issues[1].message)
+    end
     local optimize = dofile(_FORGE_HELPERS .. '/optimize.lua')
     local result = optimize(build, require('dkjson').decode(_FORGE_OPTIMIZE), keys)
     result.stats = stats
     result.skill = group and skillName(group) or 'Default attack'
     result.skillGroup = build.mainSocketGroup
     result.version = launch.versionNumber
+    result.validation = validation
     return require('dkjson').encode(result)
 end
-local validate = dofile(_FORGE_HELPERS .. '/validate.lua')
-return require('dkjson').encode({version=launch.versionNumber,stats=stats,skill=group and skillName(group) or 'Default attack',skillGroup=build.mainSocketGroup,skills=skills,level=build.characterLevel,validation=validate(build)})
+return require('dkjson').encode({version=launch.versionNumber,stats=stats,skill=group and skillName(group) or 'Default attack',skillGroup=build.mainSocketGroup,skills=skills,level=build.characterLevel,validation=validation})

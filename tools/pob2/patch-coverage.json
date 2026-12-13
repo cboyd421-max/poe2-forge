@@ -1,0 +1,39 @@
+{
+  "patch": "1.0.0",
+  "reviewedAt": "2026-12-12",
+  "rules": [
+    {
+      "skillId": "SupportRakiatasFlowPlayer",
+      "name": "Rakiata's Flow",
+      "file": "Data/Skills/sup_dex.lua",
+      "url": "https://pathofexile2.com/community/post/683",
+      "mismatchedDefinitions": [
+        "564e6436c03be0ee82f695a0e4036d1c225b3f1ec0dca74a1a98f9a87cce02db"
+      ],
+      "verifiedDefinitions": [],
+      "knownMismatch": "The installed PoB definition applies unconditional resistance inversion; 1.0 requires Empowered attacks or spells."
+    },
+    {
+      "skillId": "SupportGarukhansResolvePlayer",
+      "name": "Garukhan's Resolve",
+      "file": "Data/Skills/sup_dex.lua",
+      "url": "https://pathofexile2.com/community/post/683",
+      "mismatchedDefinitions": [
+        "8922f9040f8263c0cae3a714c00b5d0b81acb5481e62ec1aa287a4624356782e"
+      ],
+      "verifiedDefinitions": [],
+      "knownMismatch": "The installed PoB definition does not account for the 1.0 requirement to consume 12 Combo."
+    },
+    {
+      "skillId": "SupportUulNetolsEmbracePlayer",
+      "name": "Uul-Netol's Embrace",
+      "file": "Data/Skills/sup_str.lua",
+      "url": "https://pathofexile2.com/community/post/683",
+      "mismatchedDefinitions": [
+        "f356ed5d206414255d6dbff6866b59671eb386329f7d6ec972cf3d3227c740a4"
+      ],
+      "verifiedDefinitions": [],
+      "knownMismatch": "The installed PoB definition still uses 20% chaos damage as armour break; 1.0 uses 5%."
+    }
+  ]
+}

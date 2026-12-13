@@ -1,0 +1,66 @@
+{
+  "record": {
+    "title": "PoE2DB 1.0 wolf and support migration",
+    "patch": "1.0.0",
+    "observedAt": "2026-12-12",
+    "url": "https://poe2db.tw/us/Version_1.0.0",
+    "LunarAssault": {
+      "url": "https://poe2db.tw/us/Lunar_Assault",
+      "ordinaryQuality20": {
+        "physicalDamageAsExtraColdPercent": 20
+      },
+      "advancedThaumaturgy20": {
+        "moreFreezeDurationPercent": 40
+      },
+      "superseded": "Ordinary quality previously 10%; alt quality previously 20% cold penetration. Do not merge the two quality effects."
+    },
+    "ArmourBreakSupports": {
+      "url": "https://poe2db.tw/us/Version_1.0.0",
+      "status": "I, II and III no longer obtainable; existing copies use Break Endurance effects and family."
+    },
+    "ArmourExplosion": {
+      "url": "https://pathofexile2.com/community/post/683",
+      "parentGemLevels": [
+        1,
+        20
+      ],
+      "attackDamagePercent": [
+        40,
+        145
+      ],
+      "radiusMetres": 1.6,
+      "previous": {
+        "attackDamagePercentOfDefault": 30,
+        "radiusMetres": 1.4
+      },
+      "correction": {
+        "correctedAt": "2026-12-12",
+        "supersededValue": {
+          "attackDamagePercent": [
+            75,
+            365
+          ]
+        },
+        "reason": "The earlier reviewed value was not confirmed by the official 1.0.0 notes. The official Support Gem Changes section and its 11 December update both state 40-145% Attack Damage at levels 1-20 and a 1.6 metre radius; the Wiki revision of 11 December 2026 17:08 (oldid 138393) agrees.",
+        "verifiedIn": [
+          "https://pathofexile2.com/community/post/683",
+          "https://www.poe2wiki.net/index.php?title=Version_1.0.0&oldid=138393"
+        ]
+      }
+    },
+    "Pounce": {
+      "url": "https://poe2db.tw/us/Version_1.0.0",
+      "addedAttackTimeSeconds": 0.35,
+      "minimumUseTimeSeconds": 0.5
+    },
+    "RapidAttacksII": {
+      "url": "https://poe2db.tw/us/Version_1.0.0",
+      "increasedAttackSpeedPercent": 20
+    },
+    "historicalGuides": "The saved 0.5.5 HYPER Herald chain uses retired Armour Break supports. Revalidate support compatibility and rotation before reusing it for 1.0."
+  },
+  "limits": [
+    "Targeted migration evidence, not full skill coverage.",
+    "Availability and calculated strength are separate questions."
+  ]
+}

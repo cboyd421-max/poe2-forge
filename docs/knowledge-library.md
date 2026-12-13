@@ -45,3 +45,62 @@ Captured official forum pages are indexed from their first GGG post only. The im
 The September 11 recovery includes the official 0.5.5 announcement, its ten hotfix posts and 0.5.5b. The resulting local index contains 1,798 source records and 4,103 passages. These are document observations; applying every relevant change to historical datasets remains outstanding. The extracted first-post identity and publication text are retained separately from the capture time.
 
 `tests/forum-patch.cjs` tests both layouts and source-identity failures with synthetic HTML. Make `node-html-parser` available on `NODE_PATH` from the selected optimizer's `node_modules` before running it.
+
+## Updating the installed PoB and patch references
+
+`node tools/refresh-knowledge.cjs <local-refresh-config.json> [output-index.json]`
+adds current evidence to a previously recovered index. It requires no web requests,
+does not execute Lua, and does not write to the original index, optimizer or PoB
+installation. The default output remains `.forge-knowledge/index.json` and is
+private local state. Store the machine-specific configuration there too.
+
+```json
+{
+  "baseIndex": "C:/absolute/path/to/historical/index.json",
+  "targetPatch": "1.0.0",
+  "pob": {
+    "root": "C:/absolute/path/to/Path of Building Community (PoE2)",
+    "version": "0.25.0",
+    "patch": "1.0.0",
+    "sha": "9a094f80853e72e5ca4a71530363dd5ea478dcb0"
+  },
+  "references": [
+    {
+      "path": "C:/absolute/path/to/patch-1.0.json",
+      "title": "1.0 patch mechanics and limitations",
+      "kind": "patch",
+      "url": "https://pathofexile2.com/community/post/683",
+      "patch": "1.0.0",
+      "authority": "GGG patch-note summary",
+      "sourceType": "ggg"
+    }
+  ],
+  "sourceStatusFile": "C:/absolute/path/to/source-status-1.0.json",
+  "entityNotes": {
+    "Rakiata's Flow": [
+      "1.0 requires empowered attacks or spells. The installed 0.25.0 definition lacks this condition; do not treat its unqualified result as a verified 1.0 interaction."
+    ]
+  }
+}
+```
+
+The importer checks the selected installed version and tree family, then verifies
+each selected skill, base-item and unique-item file against its installation
+manifest. Windows manifests hash CRLF text; exact local bytes and hashes are
+retained, and an LF/CRLF-only match is recorded explicitly. Any other mismatch
+fails before the output is replaced. The release commit is a reference to the
+chosen PoB release; the local file hashes identify the actual captured inputs.
+Item variants and native skill expressions remain visible as source data.
+
+Existing records retain their original patch and freshness. Reviewed references
+for the selected target patch stay preferred after the seven-day observation
+window, followed by installed PoB definitions. Older snapshots remain searchable.
+Neither source receives blanket in-game numerical authority. The 0.5.4b engine
+stamp and `coverage.reconciled: false` remain until the engine datasets have been
+fully reconciled. A missing Wiki or database capture is a source-availability
+limit, not a successful refresh; a single verified wiki revision is recorded as
+exactly that, not as coverage of every wiki page.
+
+Run `node --test tests/knowledge-refresh.cjs tests/knowledge.cjs
+tests/knowledge-reconciliation.cjs` for manifest tampering, immutable history,
+repeat refreshes, source ranking, bounded retrieval and private HTTP access.

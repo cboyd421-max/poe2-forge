@@ -3,6 +3,14 @@ const trade=require('../poe2forge-trade.js'),results=[];
 function test(name,fn){try{fn();results.push({name,status:'PASS'});}catch(error){results.push({name,status:'FAIL',error:error.stack});process.exitCode=1;}}
 const item={rarity:'rare',typeLine:'Twin Crossbow',implicits:['Loads an additional bolt'],mods:['Loads an additional bolt','{enchant}{rune}36% increased Physical Damage','154% increased Physical Damage','Adds 44 to 75 Physical Damage','Adds 97 to 149 Fire Damage','+4.4% to Critical Hit Chance','+4 to Level of all Projectile Skills','+27 to Dexterity']};
 const opts={league:'Forbidden Rites'};
+test('1.0 local increased critical chance uses its own trade stat and preserves legacy flat crit',()=>{
+  const updated={...item,implicits:[],mods:['66% increased Critical Hit Chance','+4.4% to Critical Hit Chance']};
+  const {query}=trade.search(updated,62,{league:'Conquerors of Wraeclast'});
+  const filters=query.query.stats[0].filters;
+  assert.ok(filters.some(f=>f.id==='explicit.stat_587431675'&&f.value.min===66));
+  assert.ok(filters.some(f=>f.id==='explicit.stat_518292764'&&f.value.min===4.4));
+  assert.ok(query.query.filters.req_filters.filters.lvl.max===62);
+});
 test('Target requires all six explicit stats, same base and character level, without rune double-counting',()=>{
   const {query,selection}=trade.search(item,62,opts);
   assert.deepEqual(query.query.status,{option:'available'});

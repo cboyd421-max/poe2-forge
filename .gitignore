@@ -4,3 +4,4 @@ node_modules/
 trade_log.sqlite
 .forge-knowledge/
 .forge-advisor/
+__pycache__/

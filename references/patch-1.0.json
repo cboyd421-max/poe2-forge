@@ -1,0 +1,167 @@
+{
+  "record": {
+    "title": "Path of Exile 2 1.0.0 build-impact changes",
+    "patch": "1.0.0",
+    "observedAt": "2026-12-12",
+    "url": "https://pathofexile2.com/community/post/683",
+    "mechanics": {
+      "exposure": {
+        "elementalResistancePercent": -30
+      },
+      "withered": {
+        "damageTakenScope": "damage over time",
+        "increasedPercentPerStack": 5,
+        "maxStacks": 10
+      },
+      "ignite": {
+        "baseDurationSeconds": 5
+      },
+      "bleed": {
+        "monsterBaseDurationSeconds": 8,
+        "playersAndMinionsUnchanged": true
+      },
+      "criticalWeakness": {
+        "totalCritChancePercentagePointsPerStack": 1,
+        "appliedAfterIncreasedCrit": true
+      },
+      "arcaneSurge": {
+        "durationSeconds": 8
+      },
+      "charmSlots": {
+        "maximum": 6
+      },
+      "itemQuality": {
+        "capPercent": 50,
+        "excludesExternalQuality": true
+      },
+      "armourExplosion": {
+        "attackDamagePercentAtLevels1to20": [
+          40,
+          145
+        ],
+        "radiusMetres": 1.6,
+        "previous": {
+          "attackDamagePercentOfDefault": 30,
+          "radiusMetres": 1.4
+        },
+        "source": "Official Support Gem Changes and the 11 December update block; corrects an earlier 75-365% reviewed value."
+      }
+    },
+    "migration": {
+      "campaign": "Six acts; interludes removed.",
+      "weapons": "Third weapon set supported by PoB 0.25.0.",
+      "spellWeapons": "Gem-level modifiers become prefixes with lower caps; relevant increased-damage prefixes become more-damage modifiers.",
+      "legacyRunes": "Socket-bound; cannot be tattooed with Runic Meridian."
+    },
+    "hotfixes": [
+      {
+        "number": 1,
+        "title": "1.0.0 Hotfix",
+        "url": "https://pathofexile2.com/en/community/post/1956",
+        "postedBy": "Stacey_GGG",
+        "postedDisplayed": "2026-12-11 16:08:58",
+        "clientCrashesFixed": 2,
+        "instanceCrashesFixed": 4,
+        "modeledBalanceChange": false,
+        "verified": "browser 2026-12-12"
+      },
+      {
+        "number": 2,
+        "title": "1.0.0 Hotfix 2",
+        "url": "https://pathofexile2.com/community/post/2301",
+        "postedBy": "Stacey_GGG",
+        "postedDisplayed": "2026-12-11 19:33:27",
+        "fixes": [
+          "New Recruit notifications for Conquerors League no longer appear in Standard and Early Access leagues",
+          "Locking a weapon no longer displays an unusable third weapon set"
+        ],
+        "clientCrashesFixed": 2,
+        "instanceCrashesFixed": 6,
+        "modeledBalanceChange": false,
+        "verified": "browser 2026-12-12"
+      },
+      {
+        "number": 3,
+        "title": "1.0.0 Hotfix 3",
+        "url": "https://pathofexile2.com/community/post/2591",
+        "postedBy": "Alexander_GGG",
+        "postedDisplayed": "2026-12-11 23:37:07",
+        "fixes": [
+          "Earthquake aftershocks were not dealing damage",
+          "Ravenous Swarm occasionally disabled itself when the player moved too far away",
+          "Commander spoils of war window would not close after collecting everything",
+          "Castle faction influence auto navigation in the Atlas",
+          "Party members could not exit Conqueror missions during preparation",
+          "Players could be locked in the Ogham Prison boss arena"
+        ],
+        "clientCrashesFixed": 8,
+        "instanceCrashesFixed": 7,
+        "modeledBalanceChange": false,
+        "calculationNote": "Earthquake aftershock damage was a bug fix, not a value change; no PoB definition change is implied.",
+        "verified": "browser 2026-12-12"
+      },
+      {
+        "number": 4,
+        "title": "1.0.0 Hotfix 4",
+        "url": "https://pathofexile2.com/community/post/2895",
+        "postedBy": "Alexander_GGG",
+        "postedDisplayed": "2026-12-12 03:01:19",
+        "fixes": [
+          "Lumerius phase 2 damage reduced for several abilities",
+          "Shroud temporarily cannot kill enemies with Hits and cannot inflict damaging ailments",
+          "Master at Arms could not unallocate Manifold Master",
+          "Titan Hulking Form was increasing the effect of Campaign Character Bonuses",
+          "War Spoils in Kinfolk Bestiary could be empty",
+          "Spectral Fire from Fairgraves' Curse could Ignite"
+        ],
+        "clientCrashesFixed": 1,
+        "instanceCrashesFixed": 0,
+        "modeledBalanceChange": true,
+        "verified": "browser 2026-12-12"
+      },
+      {
+        "number": 5,
+        "title": "1.0.0 Hotfix 5",
+        "url": "https://pathofexile2.com/community/post/2941",
+        "postedBy": "Alexander_GGG",
+        "postedDisplayed": "2026-12-12 03:31:08",
+        "fixes": [
+          "Some Lumerius and end-of-Act-6 boss skills could not be Dodge Rolled",
+          "Igniferis temporarily returns to recovering 1 Life for every 0.2 Life Recovery per second from Regeneration every 4 seconds; the originally noted 4 Life every 0.5 seconds had been applied as every 0.2 seconds"
+        ],
+        "clientCrashesFixed": 0,
+        "instanceCrashesFixed": 0,
+        "modeledBalanceChange": true,
+        "verified": "browser 2026-12-12"
+      }
+    ],
+    "hotfixTimestamps": "postedDisplayed values are the forum timestamps as rendered in the reviewing browser (America/New_York); the forum does not expose a timezone label.",
+    "temporaryStates": {
+      "Shroud": {
+        "hotfix": 4,
+        "state": "Temporarily cannot kill with Hits or inflict damaging ailments.",
+        "calculationCoverage": "The installed PoB 0.25.0 has no Shroud skill definition, so no definition-hash coverage rule can be attached and native results cannot include it. Treat any Shroud damage estimate as unavailable until GGG restores the skill and PoB adds it."
+      },
+      "Igniferis": {
+        "hotfix": 5,
+        "state": "Temporarily recovers 1 Life per 0.2 Life Recovery per second from Regeneration every 4 seconds; final intended values pending.",
+        "calculationCoverage": "The installed PoB 0.25.0 unique text already carries this exact line, and its ModCache entry is unparsed, so PoB does not simulate the recovery either way. Treat Igniferis sustain as unmodeled, not as validated."
+      }
+    },
+    "hotfixCoverageNote": "The three existing Lineage coverage warnings do not cover every 1.0 discrepancy; hotfix-driven temporary states are tracked here as research notes."
+  },
+  "limits": [
+    "Selected build-impact facts only; this is not the complete patch corpus or proof of complete reconciliation.",
+    "Conditional and per-level mechanics require source-specific checks."
+  ],
+  "sources": [
+    "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/tag/v0.25.0",
+    "https://pathofexile2.com/community/post/2301",
+    "https://pathofexile2.com/community/post/2591",
+    "https://pathofexile2.com/community/post/2895",
+    "https://pathofexile2.com/community/post/2941",
+    "https://pathofexile2.com/community/post/683",
+    "https://pathofexile2.com/en/community/post/1956",
+    "https://www.poe2wiki.net/index.php?title=Version_1.0.0&oldid=138393"
+  ]
+}

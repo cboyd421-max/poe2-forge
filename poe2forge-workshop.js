@@ -205,9 +205,18 @@
   const statRows=[['CombinedDPS','DPS','TotalDPS'],['Life','Life'],['EnergyShield','Energy shield'],['TotalEHP','Effective hit pool'],['FireResist','Fire resistance'],['ColdResist','Cold resistance'],['LightningResist','Lightning resistance'],['ChaosResist','Chaos resistance']];
   function statValue(result,key,fallback) {return result?(result.stats[key]??(fallback?result.stats[fallback]:undefined)):undefined;}
   function format(value,resist=false) {return Number.isFinite(value)?value.toLocaleString(undefined,{maximumFractionDigits:1})+(resist?'%':''):'—';}
+  function nativeResult(value,engine) {
+    if(!value?.stats||!Object.values(value.stats).every(Number.isFinite)||typeof value.skill!=='string')throw new Error('The calculator returned invalid results.');
+    return {stats:value.stats,skill:value.skill,skillGroup:value.skillGroup,receivedAt:new Date().toISOString(),native:true,engineVersion:engine.version,engineIdentity:engine.identity,validation:value.validation?clone(value.validation):null};
+  }
+  function resultWarnings(...results) {
+    return [...new Set(results.filter(r=>r?.native).flatMap(r=>!r.validation?['Saved results have no current input/patch audit. Recalculate before relying on them.']:r.validation.issues||[]).filter(v=>typeof v==='string'))];
+  }
   function renderStats() {
     const a=calculating?null:state.baselineResult,b=calculating?null:state.candidateResult;
     el('stats-note').textContent=calculating?'Calculating both versions with your local PoB2 engine…':b?.native?'Calculated locally by PoB2 '+b.engineVersion+'. Both versions use the same skill and configuration.':b?'Values reported by PoB2 exports. Keep the same selected skill and configuration when comparing.':'Candidate numbers are pending. Try a change or choose Calculate impact.';
+    const warnings=resultWarnings(a,b);
+    if(warnings.length)el('stats-note').textContent='Informational PoB estimates; input or current-patch validation is incomplete. '+warnings.join(' ');
     el('impact').innerHTML=[['CombinedDPS','Damage / second','TotalDPS'],['TotalEHP','Effective hit pool'],['Life','Life'],['EnergyShield','Energy shield']].map(([key,label,fallback])=>{
       const av=statValue(a,key,fallback),bv=statValue(b,key,fallback),comparable=!fallback||!a||!b||(Object.hasOwn(a.stats,key)===Object.hasOwn(b.stats,key));
       const delta=Number.isFinite(av)&&Number.isFinite(bv)&&comparable?bv-av:null;
@@ -442,7 +451,7 @@
       for(const side of ['baseline','candidate']){
         const value=payload[side];
         if(!value?.stats||!Object.values(value.stats).every(Number.isFinite)||typeof value.skill!=='string')throw new Error('The calculator returned invalid results.');
-        next[side+'Result']={stats:value.stats,skill:value.skill,skillGroup:value.skillGroup,receivedAt:new Date().toISOString(),native:true,engineVersion:payload.engine.version,engineIdentity:payload.engine.identity};
+        next[side+'Result']=nativeResult(value,payload.engine);
       }
       next.calculationSkills=payload.candidate.skills||[];
       next.calculationSkill=payload.candidate.skillGroup;
@@ -475,7 +484,7 @@
       }
     }catch{status('The saved comparison could not be restored. Your Optimizer build is unchanged; start a new comparison.',true);}
     let tradePreferences={};try{tradePreferences=JSON.parse(localStorage.getItem(KEY+':trade')||'{}')||{};}catch{}
-    el('trade-league').value=tradePreferences.league||state?.candidate?.character?.league||currentLeague||'Forbidden Rites';
+    el('trade-league').value=tradePreferences.league||state?.candidate?.character?.league||currentLeague||'Conquerors of Wraeclast';
     el('trade-budget').value=tradePreferences.budget||'';
     el('trade-currency').value=['exalted','divine','chaos'].includes(tradePreferences.currency)?tradePreferences.currency:'exalted';
     for(const field of ['trade-league','trade-budget','trade-currency'])el(field).oninput=()=>{

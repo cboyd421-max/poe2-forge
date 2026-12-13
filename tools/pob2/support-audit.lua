@@ -27,7 +27,7 @@ return function(build)
                     status = 'not applied by PoB2'
                     table.insert(issues, row.name..': '..(gem.nameSpec or granted.name or 'Support')..' was not applied by PoB2 to any resolved active skill in this group; verify the link and engine support')
                 end
-                table.insert(row.supports, {name=gem.nameSpec or granted.name or 'Support', colour=colour or 'Other', counted=counted, status=status})
+                table.insert(row.supports, {name=gem.nameSpec or granted.name or 'Support', nativeName=granted.name, colour=colour or 'Other', counted=counted, status=status})
             end
         end
         if #row.supports > 0 then table.insert(groups, row) end

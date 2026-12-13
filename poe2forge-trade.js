@@ -1,5 +1,5 @@
 /* Official trade UI links only. No listing requests, credentials, or messages.
- * Crossbow stat IDs checked against PoB2 0.23.1 Data/TradeSiteStats.lua.
+ * Crossbow stat IDs checked against PoB2 0.25.0 Data/TradeSiteStats.lua.
  * Trade stat data (c) Grinding Gear Games. See tools/pob2/NOTICE.md.
  */
 (function(root,factory){
@@ -18,6 +18,7 @@
     ['387439868','#% increased Elemental Damage with Attacks'],
     ['1509134228','#% increased Physical Damage'],
     ['518292764','#% to Critical Hit Chance'],
+    ['587431675','#% increased Critical Hit Chance'],
     ['2223678961','Adds # to # Chaos damage'],
     ['1037193709','Adds # to # Cold Damage'],
     ['709508406','Adds # to # Fire Damage'],

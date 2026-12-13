@@ -1,0 +1,60 @@
+{
+  "targetPatch": "1.0.0",
+  "checkedAt": "2026-12-12",
+  "fullReconciliation": false,
+  "sources": [
+    {
+      "name": "GGG patch notes",
+      "url": "https://pathofexile2.com/community/post/683",
+      "version": "1.0.0",
+      "status": "focused-reviewed-summary",
+      "scope": "Build-impact facts, targeted mechanic changes and Hotfixes 1-5 (browser-verified 2026-12-12); complete prose corpus not imported.",
+      "hotfixes": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "name": "GGG passive tree",
+      "url": "https://github.com/grindinggear/poe2-skilltree-export/commit/73854d1d3484e99dac5a4f82f3b6e0ab9ee45c18",
+      "version": "1.0.0 preview",
+      "status": "pinned-source",
+      "scope": "Upstream labels this a preview; retain that distinction."
+    },
+    {
+      "name": "PoE2DB",
+      "url": "https://poe2db.tw/us/Version_1.0.0",
+      "version": "1.0.0",
+      "status": "targeted-pages-reviewed",
+      "scope": "Lineage supports, Gemling, wolf skills and selected jewels; bulk historical datasets remain unreconciled."
+    },
+    {
+      "name": "PoE2 Wiki",
+      "url": "https://www.poe2wiki.net/wiki/Version_1.0.0",
+      "version": "1.0.0",
+      "status": "patch-page-revision-reviewed",
+      "scope": "Version 1.0.0 patch page verified in a browser at revision 138393; Armour Explosion, Rakiata, Garukhan and Lunar Assault cross-checked against the official notes. The wiki banner says individual pages are still being updated for full release; those pages are unreviewed.",
+      "revision": 138393,
+      "revisionUrl": "https://www.poe2wiki.net/index.php?title=Version_1.0.0&oldid=138393",
+      "lastEdited": "2026-12-11T17:08"
+    },
+    {
+      "name": "Path of Building Community PoE2",
+      "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/tag/v0.25.0",
+      "version": "0.25.0",
+      "status": "installed-snapshot-verified",
+      "commit": "9a094f80853e72e5ca4a71530363dd5ea478dcb0",
+      "scope": "Native definitions and manifest verified. Known Lineage mismatches remain; version alone is not mechanics validation."
+    }
+  ],
+  "unresolved": [
+    "Full intermediate-patch and 1.0 reconciliation of legacy curated datasets.",
+    "Known PoB Lineage-support discrepancies.",
+    "Native in-game acceptance of new planner exports.",
+    "Individual PoE2 Wiki pages beyond the Version 1.0.0 patch page; the wiki is still being updated for full release.",
+    "Final GGG values for the temporary Shroud (Hotfix 4) and Igniferis (Hotfix 5) states."
+  ]
+}

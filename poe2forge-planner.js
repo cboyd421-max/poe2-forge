@@ -82,9 +82,8 @@ const ForgePlanner = (() => {
     'Helmet':'Helm1', 'Body Armour':'BodyArmour1', 'Gloves':'Gloves1', 'Boots':'Boots1',
     'Amulet':'Amulet1', 'Belt':'Belt1', 'Ring 1':'Ring1', 'Ring 2':'Ring2',
   };
-  // PoB2's generated game inventory mapping, pinned at ce566eac45ea8a86477f513c7ee65a1ebe60014e:
-  // src/Data/InventorySlots.lua. All five belt positions share Flask1; coordinates
-  // distinguish the two flasks from the three charms. Never collapse by ID alone.
+  // Historical-catalog fallback. Current catalogs carry their exact pinned
+  // InventorySlots.lua map. Shared Flask1 positions must remain distinct.
   const beltPositions = {'Flask 1':0,'Flask 2':1,'Charm 1':2,'Charm 2':3,'Charm 3':4};
   function fromPob(xml, catalog, parseItem, name) {
     const doc = new DOMParser().parseFromString(xml,'text/xml');
@@ -120,7 +119,7 @@ const ForgePlanner = (() => {
       const hashes = csv(spec.getAttribute('nodes'));
       if (!spec.hasAttribute('nodes') && spec.querySelector('URL')) omissions.push('This passive tree is stored only as a URL; export it again from current PoB2 to include allocations.');
       const scopes = new Map();
-      for (const n of [1,2]) for (const hash of csv(spec.querySelector('WeaponSet'+n)?.getAttribute('nodes'))) {
+      for (const n of [1,2,3]) for (const hash of csv(spec.querySelector('WeaponSet'+n)?.getAttribute('nodes'))) {
         if (!scopes.has(hash)) scopes.set(hash,[]);
         scopes.get(hash).push(n);
         if (!hashes.includes(hash)) hashes.push(hash);
@@ -138,6 +137,10 @@ const ForgePlanner = (() => {
         if (!node) { omissions.push(`Passive node not mapped: ${hash}.`); continue; }
         if (node[2]) continue; // Class/ascendancy start is implied by the chosen character.
         for (const scope of scopes.get(hash) || [0]) {
+          if (scope === 3) {
+            omissions.push(`Third weapon-set passive not translated: ${node[1]} (${hash}). GGG's published .build schema currently supports weapon_set 0–2.`);
+            continue;
+          }
           const p = {id:node[0]};
           if (scope) p.weapon_set = scope;
           if (annotations.get(hash)) p.additional_text = annotations.get(hash);
@@ -190,9 +193,13 @@ const ForgePlanner = (() => {
       const id = slot.getAttribute('itemId');
       if (!id || id === '0') continue;
       const slotName = slot.getAttribute('name');
-      const isBeltItem = own(beltPositions,slotName);
-      const inventoryId = isBeltItem ? 'Flask1' : own(slots,slotName) ? slots[slotName] : null;
-      if (!inventoryId) { omissions.push(`Equipment slot not translated: ${slotName}.`); continue; }
+      const mappedSlot = catalog.inventorySlots && own(catalog.inventorySlots,slotName) ? catalog.inventorySlots[slotName] : null;
+      const isBeltItem = mappedSlot ? mappedSlot.id === 'Flask1' : !catalog.inventorySlots && own(beltPositions,slotName);
+      const inventoryId = mappedSlot?.id || (!catalog.inventorySlots ? isBeltItem ? 'Flask1' : own(slots,slotName) ? slots[slotName] : null : null);
+      if (!inventoryId) {
+        omissions.push(`Equipment slot not translated: ${slotName}.` + (/^Charm [4-6]$/.test(slotName) ? ' The pinned PoB2 inventory export maps only the first three charms; additional positions are unverified.' : ''));
+        continue;
+      }
       const raw = items.get(id);
       if (!raw) { omissions.push(`Missing item for ${slotName}.`); continue; }
       // XML child metadata is not item text. Keep every direct text/CDATA line
@@ -202,7 +209,7 @@ const ForgePlanner = (() => {
       const entry = {inventory_id:inventoryId};
       if (item.rarity === 'unique') entry.unique_name = item.name;
       if (isBeltItem) {
-        entry.slot_x = beltPositions[slotName];
+        entry.slot_x = mappedSlot ? mappedSlot.slot_x : beltPositions[slotName];
         entry.slot_y = 0;
         const reference = itemText.split(/\r?\n/)
           .filter(line=>!/^\s*(?:Unique ID|Implicits):/i.test(line))

@@ -1,8 +1,14 @@
-// Convert the installed PoB2 texture arrays into browser assets. Never executes Lua.
-// node tools/build-tree-art.cjs <PoB2 TreeData/0_5> <GGG data.json> <python>
+// Convert installed PoB2 artwork into browser assets. Never executes Lua.
+// node tools/build-tree-art.cjs <PoB2 TreeData/version> <GGG data.json> <python>
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),zlib=require('node:zlib'),{execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..'),[source,gggSource,python]=process.argv.slice(2);
+if (!source || !gggSource || !python) throw Error('Expected PoB2 tree directory, pinned GGG data.json, and Python executable');
+if (!fs.existsSync(path.join(source,'tree.json'))) {
+  const {buildSpriteArt}=require('./build-tree-sprite-art.cjs');
+  console.log(JSON.stringify(buildSpriteArt({root,source,gggSource,python})));
+  return;
+}
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'poe2forge-planner-data.json'))),raw=fs.readFileSync(gggSource);
 if(hash(raw)!==catalog.sources.tree.sha256)throw Error('GGG geometry source changed');

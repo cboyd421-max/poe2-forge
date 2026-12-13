@@ -1,23 +1,27 @@
 {
   "record": {
     "title": "Lineage Supports: Rakiata, Garukhan and Uul-Netol comparison constraints",
-    "observedAt": "2026-09-12",
+    "observedAt": "2026-12-12",
+    "patch": "1.0.0",
     "RakiatasFlow": {
       "url": "https://poe2db.tw/us/Rakiatas_Flow",
-      "summary": "Green support for damaging hits; inverts enemy elemental resistance for supported hits. Item requires level 65. Its benefit depends on remaining enemy resistance and the support it replaces."
+      "summary": "Green support for empowered spells or attacks. Resistance inversion requires an Empowered hit; it is not unconditional. Item requires level 65. Compare actual empowerment uptime and displaced supports.",
+      "nativeDiscrepancy": "Installed PoB 0.25.0 still applies unconditional inversion. Its unqualified DPS cannot verify the 1.0 benefit. The DB introduction is also stale; use the conditional stat and patch history."
     },
     "GarukhansResolve": {
       "url": "https://poe2db.tw/us/Garukhans_Resolve",
-      "summary": "Green attack support with a 50% critical-chance cap and bifurcated critical rolls. Item requires level 65. Recalculate using the actual ascendancy and critical investment; do not transfer an Oracle guide's ascendancy effects to Gemling."
+      "summary": "Green attack support in the Combo Finisher family. Requires 12 Combo to use the supported skill; critical chance is capped at 50% and bifurcates. Requires level 65. Include Combo generation and family conflicts.",
+      "nativeDiscrepancy": "Installed PoB 0.25.0 omits the new Combo requirement. A stationary DPS comparison cannot establish usable rotation throughput."
     },
     "UulNetolsEmbrace": {
       "url": "https://poe2db.tw/us/Uul-Netols_Embrace",
-      "summary": "Red Breachlord-category support: adds chaos based on physical damage and breaks armour through chaos hits. Item requires level 65. The captured current tooltip and installed engine agree on 40% physical gained as chaos and 20% of chaos damage as armour break."
+      "summary": "Red Breachlord-category support, level 65. Gains 40% of physical damage as extra chaos; armour break is now 5% of chaos damage, reduced from 20%.",
+      "nativeDiscrepancy": "Installed PoB 0.25.0 still contains 20% chaos damage as armour break. Revalidate any armour-break-dependent recommendation."
     },
     "BhatairsVengeance": {
       "url": "https://poe2db.tw/us/Bhatairs_Vengeance",
-      "summary": "A freeze-triggered buff grants extra cold damage based on Rage at the trigger, with a longer duration than Ice Bite II. Current tooltip: 1% per two Rage for 15 seconds. Do not assume an improvement over Ice Bite II or perpetual maximum Rage.",
-      "nativeLimit": "The captured native skill definition contains the Shatter Fang trigger and duration, but no damage stat mapping or corresponding configuration control was found. Its buff magnitude remains unverified in this engine; absence of a DPS increase is not evidence that it has no in-game effect."
+      "summary": "Can support attacks and warcries used or triggered by the player. Freezing grants the player and nearby allies 1% of damage as cold per two Rage for 15 seconds. Do not assume full Rage or permanent uptime.",
+      "nativeLimit": "Historical PoB 0.23.1 check: the definition had the Shatter Fang trigger and duration but no located damage mapping. No new 0.25.0 numerical validation is claimed. Absence of a DPS increase is not proof of no in-game effect."
     },
     "patchEvidence": {
       "url": "https://www.pathofexile.com/forum/view-thread/3975218",
@@ -29,15 +33,19 @@
     "acquisitionWorkflow": "Use the in-game currency exchange for Lineage support pricing when that is the user's chosen acquisition route. Record the league, observation time, quantities and quote direction. A trade-site seller being offline or a search being empty does not establish currency-exchange availability. Missing exchange quotes remain unknown, never zero or a reason to reject a mechanically promising package.",
     "WoolieHyperExample": {
       "url": "https://mobalytics.gg/poe-2/builds/woolie-wolfman",
-      "variant": "HYPER Endgame, 0.5.5 FR, observed 2026-09-12",
+      "variant": "HISTORICAL HYPER Endgame, 0.5.5 FR, observed 2026-09-12; not a validated 1.0 package",
+      "migration": "Armour Break I-III are retired and existing gems use Break Endurance. Revalidate the Herald chain and the changed Rakiata/Garukhan conditions before adapting this guide.",
       "lineages": {"Shred": "Garukhan's Resolve", "Lunar Assault": "Rakiata's Flow", "Herald of Ice": "Uruk's Smelting"},
       "constraints": "This is an Oracle progression example. The Herald package also uses Armour Break III and Armour Explosion; the guide ties it to Dangerous Blossom, Deadly Thorns and sufficient physical damage. Check those prerequisites in the adapted character. Keep the level-65 Shred limit of four supports; the displayed fifth support is a later-level option."
     },
     "UruksSmelting": {
-      "nativeLimit": "The installed support definition records stronger armour break and a stacking physical-damage-taken effect. No mapping for the stacking effect was found in the inspected native calculations. Input validation alone does not prove this interaction is numerically simulated. Never rank an unsupported effect as zero value."
+      "url": "https://poe2db.tw/us/Uruks_Smelting",
+      "summary": "Current tooltip: 70% more armour break; each full break adds 5% increased physical damage taken, capped at 20%. Conditional uptime and native support must be checked.",
+      "nativeLimit": "Historical PoB 0.23.1 check: no mapping for the stacking effect was located. No new 0.25.0 numerical validation is claimed. Input validation does not prove simulation, and an unsupported effect is not zero value."
     }
   },
   "comparison": {
+    "status": "Historical September 2026 validation only; superseded for the three changed supports by the 1.0 discrepancies above.",
     "nativeEngine": "Installed PoB2 v0.23.1, Data/Skills/sup_str.lua and sup_dex.lua; Modules/CalcOffence.lua and ConfigOptions.lua",
     "result": "The three captured support mechanics agree with this installed engine. Native critical calculations include bifurcation. The standard-boss preset uses 30% elemental and 0% chaos resistance; explicit scenario controls are needed for other enemies and exposure.",
     "itemRequirementLimit": "The native support level tables say levelRequirement=0, while these three gem item tooltips require character level 65. The catalog's base-level check alone is insufficient to establish item eligibility."

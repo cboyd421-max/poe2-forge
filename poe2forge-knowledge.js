@@ -17,6 +17,29 @@ function validateIndex(index){
   for(const p of index.passages)if(!ids.has(p.sourceId)||typeof p.text!=='string'||p.text.length>8000)throw new Error('Invalid knowledge passage.');
   return index;
 }
+function publicText(value){
+  return String(value).replace(/\b[A-Za-z]:[\\/][^\s"'<>|]+/g,'[local path omitted]')
+    .replace(/\\\\[^\s"'<>|]+/g,'[local path omitted]')
+    .replace(/(^|[\s("'])\/(?!\/)[^\s"'<>)]+/g,'$1[local path omitted]');
+}
+function publicCoverage(value={}){
+  // The index retains file hashes and local provenance. HTTP and AI consumers
+  // receive only the source-coverage summary, never arbitrary local metadata.
+  const pick=(object,keys)=>Object.fromEntries(keys.filter(k=>typeof object?.[k]==='string'||typeof object?.[k]==='boolean'||typeof object?.[k]==='number'||object?.[k]===null).map(k=>[k,typeof object[k]==='string'?publicText(object[k]):object[k]]));
+  const result=pick(value,['engineDataVersion','targetPatch','reconciled','message']);
+  if(value.refresh){
+    const refresh=value.refresh;result.refresh=pick(refresh,['observedAt']);
+    if(refresh.counts)result.refresh.counts=Object.fromEntries(Object.entries(refresh.counts).filter(([k,v])=>/^[A-Za-z]+$/.test(k)&&Number.isFinite(v)));
+    if(refresh.pob)result.refresh.pob={...pick(refresh.pob,['version','manifestSha256']),fileCount:refresh.pob.files?Object.keys(refresh.pob.files).length:(refresh.pob.fileCount||0)};
+    if(refresh.sourceStatus){
+      const status=refresh.sourceStatus;
+      result.refresh.sourceStatus={...pick(status,['targetPatch','checkedAt','fullReconciliation']),
+        sources:(status.sources||[]).map(s=>{const row=pick(s,['name','version','status','scope','commit']);try{const url=new URL(s.url);if(url.protocol==='https:')row.url=url.href;}catch{}return row;}),
+        unresolved:(status.unresolved||[]).filter(s=>typeof s==='string').map(publicText)};
+    }
+  }
+  return result;
+}
 function createLibrary(index){
   validateIndex(index);const sources=new Map(index.sources.map(s=>[s.id,s]));
   const docs=index.passages.map(p=>{const counts=new Map();for(const t of String(p.text).toLowerCase().match(/[\p{L}\p{N}]+/gu)||[])counts.set(t,(counts.get(t)||0)+1);return {...p,counts,titleTerms:new Set(terms(sources.get(p.sourceId).title))};});
@@ -31,14 +54,24 @@ function createLibrary(index){
       for(const [t,w]of weights){const count=d.counts.get(t)||0,title=d.titleTerms.has(t);if(count||title){const idf=Math.log(1+(docs.length-(frequencies.get(t)||0)+0.5)/((frequencies.get(t)||0)+0.5));score+=w*idf*((count/(count+1.2))+Number(title)*1.7);if(original.includes(t))matched++;}}
       if(!score)continue;score*=0.5+matched/Math.max(1,original.length);if(s.kind==='project')score*=0.3;
       const age=Date.now()-Date.parse(s.observedAt);if(s.freshness==='observed-live'&&age>=-300000&&age<7*86400000)score*=s.structured?2.2:1.4;
+      // A reviewed patch snapshot remains relevant until the target patch changes.
+      // Observation time alone never makes a historical record current.
+      if(index.coverage?.targetPatch&&s.patch===index.coverage.targetPatch&&age>=-300000){
+        if(s.freshness==='reviewed-reference')score*=3;
+        else if(s.freshness==='installed-snapshot')score*=1.8;
+      }
+      if(index.coverage?.refresh&&['needs-reconciliation','unverified-cache','historical','pending-reconciliation','superseded-snapshot'].includes(s.freshness))score*=0.35;
+      if(index.coverage?.refresh&&s.freshness==='observed-live'&&s.patch!==index.coverage.targetPatch&&age>=7*86400000)score*=0.35;
       ranked.push({d,s,score});
     }
     ranked.sort((a,b)=>b.score-a.score||a.s.id.localeCompare(b.s.id));
     const seen=new Set(),hits=[];for(const {d,s,score}of ranked){if(seen.has(s.id))continue;seen.add(s.id);
-      const {file,...publicSource}=s;hits.push({source:publicSource,text:d.text,score:Number(score.toFixed(3)),passageId:d.id});if(hits.length>=limit)break;}
+      const {file,...publicSource}=s;
+      if(index.coverage?.refresh)publicSource.targetPatchStatus=s.patch===index.coverage.targetPatch&&['installed-snapshot','reviewed-reference'].includes(s.freshness)?'current-source-snapshot':'not-reconciled-for-target';
+      hits.push({source:publicSource,text:d.text,score:Number(score.toFixed(3)),passageId:d.id});if(hits.length>=limit)break;}
     return hits;
   }
-  function status(){const counts={};for(const s of index.sources)counts[s.kind]=(counts[s.kind]||0)+1;return {available:true,version:1,builtAt:index.builtAt,digest:index.digest,counts,sourceCount:index.sources.length,passageCount:docs.length,coverage:index.coverage,issues:index.issues||[]};}
+  function status(){const counts={};for(const s of index.sources)counts[s.kind]=(counts[s.kind]||0)+1;return {available:true,version:1,builtAt:index.builtAt,digest:index.digest,counts,sourceCount:index.sources.length,passageCount:docs.length,coverage:publicCoverage(index.coverage),issues:(index.issues||[]).map(publicText)};}
   return {search,status};
 }
 function createKnowledgeService({port,root=__dirname,indexPath=path.join(root,'.forge-knowledge/index.json')}={}){
@@ -60,4 +93,4 @@ function createKnowledgeService({port,root=__dirname,indexPath=path.join(root,'.
   }
   return {handle};
 }
-module.exports={digest,terms,cleanText,chunks,createLibrary,createKnowledgeService,validateIndex};
+module.exports={digest,terms,cleanText,chunks,createLibrary,createKnowledgeService,validateIndex,publicCoverage};

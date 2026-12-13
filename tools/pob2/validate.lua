@@ -59,10 +59,28 @@ return function(build)
     end
     local supportAudit = dofile(_FORGE_HELPERS .. '/support-audit.lua')(build)
     for _, text in ipairs(supportAudit.issues) do issue(text) end
-    local normal, ascendancy, secondary, sockets, set1, set2 = build.spec:CountAllocNodes()
+    local coverage = require('dkjson').decode(_FORGE_PATCH_COVERAGE or '{}') or {}
+    local coverageIssues = {}
+    for _, row in ipairs(supportAudit.groups) do
+        if row.enabled and row.activeWeaponSet then
+            for _, support in ipairs(row.supports) do
+                if support.status == 'applies' then
+                    for _, warning in ipairs(coverage.warnings or {}) do
+                        if (support.nativeName or support.name) == warning.name then
+                            issue(warning.message)
+                            table.insert(coverageIssues, warning)
+                        end
+                    end
+                end
+            end
+        end
+    end
+    local normal, ascendancy, secondary, sockets, set1, set2, set3 = build.spec:CountAllocNodes()
+    set3 = set3 or 0
+    local sharedWeaponPoints = set1 + set2 + set3 - math.max(set1, set2, set3)
     -- This is an upper bound; actual earned quest/trial points are not inferred.
     local maxNormal = build.characterLevel - 1 + (build.maxWeaponSets or 0) + (output.ExtraPoints or 0)
-    if normal - math.min(set1, set2) > maxNormal then issue('Too many passive points for this level, even with all quest bonuses') end
+    if normal - sharedWeaponPoints > maxNormal then issue('Too many passive points for this level, even with all quest bonuses') end
     if ascendancy > 8 or secondary > 8 then issue('Too many ascendancy points') end
     local requested = require('dkjson').decode(_FORGE_VALIDATION_INPUT or '{}') or {}
     for _, socket in ipairs(requested.jewels or {}) do
@@ -91,5 +109,5 @@ return function(build)
         end
     end
     if requested.level and requested.level ~= build.characterLevel then issue('PoB2 changed the requested character level') end
-    return {valid=#issues==0, issues=issues, scope='Installed PoB2 input checks. Actual quest/trial rewards, legal affix generation, market availability and gameplay sustain are not established.', equipment=equipment, jewels=jewels, passivePoints=normal, ascendancyPoints=ascendancy, supportAudit=supportAudit}
+    return {valid=#issues==0, issues=issues, scope='Installed PoB2 input and reviewed patch-coverage checks. Actual quest/trial rewards, legal affix generation, market availability and gameplay sustain are not established.', equipment=equipment, jewels=jewels, passivePoints=normal, ascendancyPoints=ascendancy, supportAudit=supportAudit, patchCoverage={patch=coverage.patch, reviewedAt=coverage.reviewedAt, issues=coverageIssues}}
 end
